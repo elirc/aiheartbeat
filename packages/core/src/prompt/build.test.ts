@@ -201,6 +201,73 @@ describe("buildPulsePrompt: ticket memory", () => {
     expect(prompt).toContain("(2 more closed tickets not shown)");
   });
 
+  it("uses totalOpenTickets for the hidden count when the array was already capped by the query", () => {
+    // The gatherer queries with LIMIT = cap, so array length can never reveal
+    // the backlog — without the true total the model believes it sees
+    // everything and re-files duplicates of tickets it was never shown.
+    const shown = Array.from({ length: 30 }, (_, i) => makeTicket({ id: i + 1 }));
+    const prompt = buildPulsePrompt(
+      makeInput({
+        openTickets: shown,
+        totalOpenTickets: 45,
+        limits: { ...DEFAULT_LIMITS, maxOpenTicketsInPrompt: 30 },
+      }),
+    );
+    expect(prompt).toContain("#### PL-30");
+    expect(prompt).toContain("(15 more open tickets not shown)");
+  });
+
+  it("uses totalClosedTickets for the closed hidden count, including a single one", () => {
+    const prompt = buildPulsePrompt(
+      makeInput({
+        recentlyClosed: [makeTicket({ id: 1, status: "done" })],
+        totalClosedTickets: 2,
+        limits: { ...DEFAULT_LIMITS, maxClosedTicketsInPrompt: 1 },
+      }),
+    );
+    expect(prompt).toContain("- PL-1:");
+    expect(prompt).toContain("(1 more closed ticket not shown)");
+  });
+
+  it("reports hidden closed tickets from the total even when the closed cap is 0 (nothing queried)", () => {
+    const prompt = buildPulsePrompt(
+      makeInput({
+        recentlyClosed: [],
+        totalClosedTickets: 7,
+        limits: { ...DEFAULT_LIMITS, maxClosedTicketsInPrompt: 0 },
+      }),
+    );
+    expect(prompt).not.toContain("No recently closed tickets.");
+    expect(prompt).toContain("(7 more closed tickets not shown)");
+  });
+
+  it("emits no hidden-count line when the totals equal what is shown", () => {
+    const prompt = buildPulsePrompt(
+      makeInput({
+        openTickets: [makeTicket({ id: 1 }), makeTicket({ id: 2 })],
+        recentlyClosed: [makeTicket({ id: 3, status: "done" })],
+        totalOpenTickets: 2,
+        totalClosedTickets: 1,
+      }),
+    );
+    expect(prompt).not.toContain("not shown");
+  });
+
+  it("says 'No open tickets.' when the total is zero, and never a negative hidden count", () => {
+    const prompt = buildPulsePrompt(
+      makeInput({ totalOpenTickets: 0, totalClosedTickets: 0 }),
+    );
+    expect(prompt).toContain("No open tickets.");
+    expect(prompt).toContain("No recently closed tickets.");
+    // A total lower than what is shown (concurrent close between queries)
+    // must not produce "(-1 more ...)".
+    const racy = buildPulsePrompt(
+      makeInput({ openTickets: [makeTicket({ id: 1 }), makeTicket({ id: 2 })], totalOpenTickets: 1 }),
+    );
+    expect(racy).not.toContain("not shown");
+    expect(racy).not.toContain("-1 more");
+  });
+
   it("handles maxClosedTicketsInPrompt of 0 (all hidden, count still reported)", () => {
     const closed = [1, 2, 3].map((id) => makeTicket({ id, status: "wont_do" }));
     const prompt = buildPulsePrompt(

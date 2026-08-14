@@ -7,13 +7,12 @@ import {
   type TicketOp,
 } from "@pulse/shared";
 import {
+  claimPulseStart,
   closeTicket,
   commentTicket,
-  createPulse,
   createTicket,
   finalizeAction,
   finishPulse,
-  getRunningPulse,
   insertAction,
   insertFinding,
   setPulsePrompt,
@@ -38,6 +37,14 @@ export interface RunnerDeps {
   gh: GhRunner;
   /** Clock override (ISO 8601 UTC) for tests. */
   now?: () => string;
+  /** Millisecond clock (staleness math). Default: Date.now. */
+  nowMs?: () => number;
+  /**
+   * Called synchronously right after this call wins the start claim, with the
+   * id of the pulse row it just created. The CLI uses it to wire signal
+   * handling so a Ctrl+C closes the row it owns.
+   */
+  onPulseCreated?: (pulseId: number) => void;
 }
 
 export interface RunPulseResult {
@@ -47,6 +54,20 @@ export interface RunPulseResult {
 
 /** Appended to a safe action's reason when the per-pulse safe cap demotes it. */
 export const SAFE_CAP_NOTE = "(auto-demoted: safe-action cap reached)";
+
+/**
+ * Extra grace beyond an operation's own timeout before its row is treated as
+ * abandoned — a 'running' pulse (claude.timeoutMs) or an 'executing' action
+ * (the gh timeout). Single source of truth: the runner's claim and the
+ * daemon's recovery sweep must agree, or one would resurrect what the other
+ * just expired.
+ */
+export const STALE_PULSE_GRACE_MS = 5 * 60 * 1000;
+
+/** Cutoff before which a still-'running' pulse row can only be an orphan. */
+export function stalePulseCutoff(config: LoadedConfig, nowMs: number): string {
+  return new Date(nowMs - (config.claude.timeoutMs + STALE_PULSE_GRACE_MS)).toISOString();
+}
 
 function errMessage(err: unknown): string {
   if (err instanceof Error) return err.stack ?? `${err.name}: ${err.message}`;
@@ -75,17 +96,31 @@ export async function runPulse(
   deps: RunnerDeps,
 ): Promise<RunPulseResult> {
   const now = deps.now ?? nowIso;
+  const nowMs = deps.nowMs ?? Date.now;
 
-  // (1) Overlap guard. The daemon also holds an in-process mutex, but the DB
-  // is the source of truth (dashboard + daemon + `pulse once` share it).
-  const running = getRunningPulse(db);
-  if (running) return { pulseId: running.id, status: "running" };
+  // (1)+(2) Overlap guard and claim, in ONE atomic step. A separate
+  // "is anything running?" read followed by an insert is a check-then-act race
+  // that two processes (a cron tick and a `pulse once`, or two daemons) can
+  // both win, producing concurrent pulses with duplicate gh side effects.
+  // The claim also expires orphaned 'running' rows, so a hard-killed pulse
+  // heals here instead of wedging every later pulse until the next restart.
+  const claim = claimPulseStart(
+    db,
+    trigger,
+    { staleBefore: stalePulseCutoff(config, nowMs()) },
+    now,
+  );
+  if (!claim.created) return { pulseId: claim.running.id, status: "running" };
 
-  // (2) Claim the run.
-  const pulse = createPulse(db, trigger, now);
+  const pulse = claim.pulse;
   let rawResponse: string | undefined;
 
   try {
+    // Hand the freshly claimed row to whoever needs to own it (the CLI wires
+    // signal handling here). Inside the try: a throwing hook must still close
+    // the pulse row rather than leak a 'running' one.
+    deps.onPulseCreated?.(pulse.id);
+
     // (3) Gather state, (4) build + persist the prompt.
     const promptInput = gatherPromptInput(db, config, { now });
     const prompt = buildPulsePrompt(promptInput);
@@ -98,6 +133,7 @@ export async function runPulse(
       maxTurns: config.claude.maxTurns,
       timeoutMs: config.claude.timeoutMs,
       allowedTools: config.claude.allowedTools,
+      disallowedTools: config.claude.disallowedTools,
       extraArgs: config.claude.extraArgs,
       cwd: config.repoPath,
     });

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ACTION_DEF_MAP, type ActionRow } from "@pulse/shared";
-import { getAction, listActions } from "@pulse/shared/db";
+import { countActions, getAction, listActions } from "@pulse/shared/db";
 import { ActionStatusChip, LabelChip, RiskChip } from "@/components/chips";
 import { ConfirmSubmit } from "@/components/confirm-submit";
 import { NoticeBanner } from "@/components/notice";
@@ -25,6 +25,7 @@ import { firstParam } from "@/lib/status";
 export const dynamic = "force-dynamic";
 
 const HISTORY_LIMIT = 25;
+const PENDING_LIMIT = 100;
 
 /** Render one action parameter in a human-readable way. */
 function ParamValue({ value }: { value: unknown }) {
@@ -100,8 +101,13 @@ export default async function ApprovalsPage({
   const { db, config } = result.ctx;
 
   const now = Date.now();
-  // Oldest first: the daemon executes approved actions in this order.
-  const pending = listActions(db, { statuses: ["pending_approval"], limit: 100 });
+  // Oldest first: the daemon executes approved actions in this order. The count
+  // is queried separately so the subtitle agrees with the sidebar badge and the
+  // overview stat (both countActions) even when the queue is longer than one
+  // page — otherwise a backlog silently looks 100 items deep forever.
+  const pending = listActions(db, { statuses: ["pending_approval"], limit: PENDING_LIMIT });
+  const pendingTotal = countActions(db, ["pending_approval"]);
+  const pendingTruncated = pendingTotal > pending.length;
   // Newest first, and correct no matter how many actions exist (see queries.ts).
   const decided = recentActionIds(
     db,
@@ -121,7 +127,10 @@ export default async function ApprovalsPage({
       <NoticeBanner code={notice} />
 
       <div className="space-y-6">
-        <Card title="Pending" subtitle={`${pending.length} awaiting a decision (oldest first)`}>
+        <Card
+          title="Pending"
+          subtitle={`${pendingTotal} awaiting a decision (oldest first)`}
+        >
           {pending.length === 0 ? (
             <EmptyState
               title="Nothing to approve"
@@ -129,6 +138,12 @@ export default async function ApprovalsPage({
             />
           ) : (
             <ul className="space-y-4">
+              {pendingTruncated ? (
+                <li className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-3 text-xs text-zinc-400">
+                  Long queue — showing the first {pending.length} (oldest first) of {pendingTotal}.
+                  Decide these and the next batch appears on reload.
+                </li>
+              ) : null}
               {pending.map((action) => (
                 <li
                   key={action.id}

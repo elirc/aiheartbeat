@@ -3,15 +3,21 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { META_KEYS } from "@pulse/shared";
-import { createPulse, finishPulse, insertAction, setMeta } from "@pulse/shared/db";
-import { parseArgs, runCli, type CliIo } from "./cli.js";
+import { createPulse, finishPulse, getPulse, insertAction, setMeta } from "@pulse/shared/db";
+import {
+  markPulseInterrupted,
+  parseArgs,
+  runCli,
+  withInterruptHandlers,
+  type CliIo,
+} from "./cli.js";
 import { cleanupWorkspaces, makeWorkspace } from "./pulse/test-helpers.js";
 
 // CLI tests drive the real command implementations (they open real temp
 // databases and, for `once`, spawn the mock-claude fixture) with stdout and
 // stderr captured instead of printed.
 
-const ENV_KEYS = ["MOCK_CLAUDE_MODE", "MOCK_CLAUDE_REPORT"] as const;
+const ENV_KEYS = ["MOCK_CLAUDE_MODE", "MOCK_CLAUDE_REPORT", "INIT_CWD"] as const;
 const savedEnv: Record<string, string | undefined> = {};
 const tempDirs: string[] = [];
 
@@ -80,6 +86,12 @@ describe("parseArgs", () => {
     expect(parseArgs(["once", "--trigger"]).error).toMatch(/--trigger/);
   });
 
+  it("maps --help / -h to the help command instead of an unknown option", () => {
+    expect(parseArgs(["--help"])).toMatchObject({ command: "help", error: undefined });
+    expect(parseArgs(["-h"])).toMatchObject({ command: "help", error: undefined });
+    expect(parseArgs(["status", "--help"])).toMatchObject({ command: "help", error: undefined });
+  });
+
   it("reports missing values, unknown options and stray arguments", () => {
     expect(parseArgs(["status", "--config"]).error).toMatch(/--config requires a path/);
     expect(parseArgs(["status", "--wat"]).error).toMatch(/Unknown option/);
@@ -97,6 +109,15 @@ describe("runCli argument handling", () => {
   it("prints usage and exits 0 for help", async () => {
     const io = capture();
     expect(await runCli(["help"], io)).toBe(0);
+  });
+
+  it("prints usage on stdout and exits 0 for --help and -h", async () => {
+    for (const flag of ["--help", "-h"]) {
+      const io = capture();
+      expect(await runCli([flag], io)).toBe(0);
+      expect(io.stdout.join("\n")).toContain("Usage: pulse <command>");
+      expect(io.stderr).toEqual([]);
+    }
   });
 
   it("rejects an unknown command", async () => {
@@ -135,6 +156,30 @@ describe("pulse init", () => {
     // The created file is a valid config.
     const parsed = JSON.parse(fs.readFileSync(target, "utf8")) as { repo: { owner: string } };
     expect(parsed.repo.owner).toBeDefined();
+  });
+
+  it("writes into INIT_CWD (where npm was invoked), not the script's cwd", async () => {
+    const dir = tempDir();
+    process.env.INIT_CWD = dir;
+    const io = capture();
+
+    expect(await runCli(["init"], io)).toBe(0);
+    const target = path.join(dir, "pulse.config.json");
+    expect(fs.existsSync(target)).toBe(true);
+    expect(io.stdout.join("\n")).toContain(`Created ${target}`);
+    // The old behaviour wrote into the script's cwd (the workspace dir), where
+    // neither the daemon nor the dashboard would ever find it.
+    expect(io.stdout.join("\n")).not.toContain(path.join(process.cwd(), "pulse.config.json"));
+  });
+
+  it("still honours an explicit --config over INIT_CWD", async () => {
+    const initCwd = tempDir();
+    const explicit = path.join(tempDir(), "elsewhere.config.json");
+    process.env.INIT_CWD = initCwd;
+
+    expect(await runCli(["init", "--config", explicit], capture())).toBe(0);
+    expect(fs.existsSync(explicit)).toBe(true);
+    expect(fs.existsSync(path.join(initCwd, "pulse.config.json"))).toBe(false);
   });
 
   it("says so and leaves an existing config untouched", async () => {
@@ -255,5 +300,83 @@ describe("pulse once", () => {
     const code = await runCli(["once", "--config", ws.configPath], io);
     expect(code).toBe(1);
     expect(io.stderr.join("\n")).toContain("already running");
+  });
+
+  it(
+    "guards the in-flight run with signal handlers and removes them afterwards",
+    async () => {
+      const ws = makeWorkspace();
+      process.env.MOCK_CLAUDE_MODE = "ok";
+      delete process.env.MOCK_CLAUDE_REPORT;
+      const sigint = process.listenerCount("SIGINT");
+      const sigterm = process.listenerCount("SIGTERM");
+
+      // cmdOnce runs synchronously up to the invoke, so by the time runCli
+      // yields the handlers are already installed (old code installed none).
+      const run = runCli(["once", "--config", ws.configPath], capture());
+      expect(process.listenerCount("SIGINT")).toBe(sigint + 1);
+      expect(process.listenerCount("SIGTERM")).toBe(sigterm + 1);
+
+      expect(await run).toBe(0);
+      expect(process.listenerCount("SIGINT")).toBe(sigint);
+      expect(process.listenerCount("SIGTERM")).toBe(sigterm);
+    },
+    30_000,
+  );
+});
+
+describe("interrupt handling for `once`", () => {
+  it("installs SIGINT/SIGTERM handlers for the duration of the run and removes them after", async () => {
+    const baseSigint = process.listenerCount("SIGINT");
+    const baseSigterm = process.listenerCount("SIGTERM");
+    const seen: string[] = [];
+
+    await withInterruptHandlers(
+      (signal) => seen.push(signal),
+      async () => {
+        expect(process.listenerCount("SIGINT")).toBe(baseSigint + 1);
+        expect(process.listenerCount("SIGTERM")).toBe(baseSigterm + 1);
+        // Call the installed listener directly — emitting a real SIGINT would
+        // also fire the test runner's own handler.
+        const installed = process.listeners("SIGINT");
+        (installed[installed.length - 1] as () => void)();
+        await Promise.resolve();
+      },
+    );
+
+    expect(seen).toEqual(["SIGINT"]);
+    expect(process.listenerCount("SIGINT")).toBe(baseSigint);
+    expect(process.listenerCount("SIGTERM")).toBe(baseSigterm);
+  });
+
+  it("removes the handlers even when the run rejects", async () => {
+    const baseSigint = process.listenerCount("SIGINT");
+    await expect(
+      withInterruptHandlers(
+        () => undefined,
+        () => Promise.reject(new Error("boom")),
+      ),
+    ).rejects.toThrow("boom");
+    expect(process.listenerCount("SIGINT")).toBe(baseSigint);
+  });
+
+  it("closes out the in-flight pulse row instead of orphaning it as 'running'", () => {
+    const ws = makeWorkspace();
+    const pulse = createPulse(ws.db, "manual");
+    const io = capture();
+
+    markPulseInterrupted(ws.db, pulse.id, "SIGINT", io);
+
+    const row = getPulse(ws.db, pulse.id);
+    expect(row?.status).toBe("error");
+    expect(row?.error).toContain("interrupted by signal");
+    expect(row?.finishedAt).toBeTruthy();
+  });
+
+  it("does nothing when no pulse row was created yet", () => {
+    const ws = makeWorkspace();
+    const io = capture();
+    expect(() => markPulseInterrupted(ws.db, undefined, "SIGTERM", io)).not.toThrow();
+    expect(io.stderr).toEqual([]);
   });
 });

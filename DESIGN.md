@@ -57,9 +57,19 @@ Rules for module builders:
 
 ## Database (schema v1) — implemented by the db module in `@pulse/shared/db`
 
-`openDb(path)` → `DatabaseSync` from `node:sqlite`, with `journal_mode=WAL`,
-`foreign_keys=ON`, `busy_timeout=5000`, then `migrate(db)` (versioned migrations recorded in
-`meta.schema_version`). Two processes (daemon + dashboard) share the DB — WAL handles it.
+`openDb(path)` → `DatabaseSync` from `node:sqlite`, with `busy_timeout=5000` **first**
+(the one-time `journal_mode=WAL` switch takes an exclusive lock; with `busy_timeout` still
+0 a concurrent first open fails outright with `SQLITE_BUSY` instead of waiting its turn),
+then `journal_mode=WAL`, `foreign_keys=ON`, then `migrate(db)` (versioned migrations
+recorded in `meta.schema_version`). Two processes (daemon + dashboard) share the DB — WAL
+handles it.
+
+`migrate(db, hooks?)` is safe to call repeatedly *and* concurrently: each migration runs in
+its own `BEGIN IMMEDIATE` transaction and re-reads `meta.schema_version` **inside** the
+write lock, so the process that loses a race sees the winner's committed version and skips
+instead of dying on "table pulses already exists". The optional
+`hooks.beforeWriteLock?(version)` seam exists only so a test can make that race
+deterministic from a single thread.
 
 ```sql
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -143,14 +153,17 @@ Store API (exact exports of `@pulse/shared/db` — dashboard and runner code aga
 openDb(dbPath: string): DatabaseSync           // creates parent dir, pragmas, migrate()
 closeDb(db): void
 // pulses
-createPulse(db, trigger: PulseTrigger): PulseRow                 // status 'running'
+createPulse(db, trigger: PulseTrigger): PulseRow                 // status 'running'; UNGUARDED — prefer claimPulseStart
+claimPulseStart(db, trigger: PulseTrigger, opts: {staleBefore: string}, now?): ClaimPulseStartResult
+//   = {created: true, pulse: PulseRow} | {created: false, running: PulseRow}
+//   Atomic overlap guard + claim in ONE write transaction (see below).
 finishPulse(db, id, patch: Partial<Pick<PulseRow,'status'|'summary'|'prompt'|'rawResponse'|'error'|'numTurns'|'durationMs'|'costUsd'>> & {status: PulseStatus}): void
 setPulsePrompt(db, id, prompt: string): void
 getPulse(db, id): PulseRow | undefined
 listPulses(db, opts?: {limit?, offset?}): PulseRow[]             // newest first
 getRunningPulse(db): PulseRow | undefined
 getLastFinishedPulse(db): PulseRow | undefined                   // any non-running status
-failStaleRunningPulses(db, olderThanIso: string): number         // running→error, returns count
+failStaleRunningPulses(db, olderThanIso: string, now?): number   // running→error where started_at < cutoff
 // tickets (every mutation also writes a ticket_events row; updated_at maintained)
 createTicket(db, input: {title, body?, priority?, labels?}, pulseId?): TicketRow
 updateTicket(db, key, patch: {title?, body?, priority?, status?}, pulseId?): TicketRow | undefined
@@ -171,7 +184,7 @@ countActions(db, statuses?: ActionStatus[]): number
 claimAction(db, id, fromStatuses: ActionStatus[]): boolean       // atomic → 'executing'
 finalizeAction(db, id, outcome: {status:'executed'|'failed', result?, error?}): void
 decideAction(db, id, decision: 'approved'|'rejected'): boolean   // only from 'pending_approval'
-failStaleExecutingActions(db): number                            // executing→failed (daemon restart recovery)
+failStaleExecutingActions(db, olderThanIso: string, now?): number // executing→failed where created_at < cutoff
 // pulse requests + meta
 requestPulse(db): void
 consumePulseRequest(db): boolean                                 // marks oldest unconsumed
@@ -182,6 +195,20 @@ getMeta(db, key): string | undefined
 
 Atomicity: `claimAction`/`decideAction` use a single guarded `UPDATE ... WHERE status IN (...)`
 and check `changes === 1` — this is the double-execution defense; test it.
+
+`claimPulseStart` is the same defense one level up, for pulses. A bare `getRunningPulse`
+followed by a bare `createPulse` is a check-then-act race two processes (a cron tick and a
+`pulse once`, or two daemons) can both win, producing concurrent pulses with duplicate `gh`
+side effects; the claim does the read, the decision and the insert inside one
+`BEGIN IMMEDIATE`, so exactly one caller can ever get `created: true`. The same transaction
+also expires a `running` row older than `opts.staleBefore` (callers pass claude's timeout
+plus a grace margin), which makes the claim self-healing: an orphan left by a hard kill is
+cleared by the next caller instead of blocking every pulse until the daemon restarts.
+
+Both stale sweeps take an explicit cutoff rather than "everything in flight". They run
+while other processes are alive — a `pulse once` in another process legitimately holds a
+`running` pulse or an `executing` action — so flipping those rows would both lie about the
+outcome and allow a double execution. ISO 8601 UTC strings compare correctly as text.
 
 ## Core modules
 
@@ -197,6 +224,8 @@ export interface PromptInput {
   lastPulse?: { summary: string; finishedAt: string; status: string };
   playbooks: { name: string; content: string }[];
   limits: LoadedConfig["limits"];
+  totalOpenTickets?: number;    // TRUE store counts, not the capped array lengths
+  totalClosedTickets?: number;  // absent → fall back to the array lengths
 }
 export function buildPulsePrompt(input: PromptInput): string;
 ```
@@ -209,6 +238,14 @@ keys+titles); last pulse summary; playbooks (each truncated to fit `maxPlaybookC
 the action catalog rendered from `ACTION_DEFS` (type, risk, param shape, description); and
 output instructions: final message must be EXACTLY one JSON object matching PulseReport
 (embed a concrete example). Deterministic output — no Date.now() inside; caller passes nowIso.
+
+Hidden-ticket accounting: the gatherer queries with the caps as its SQL `LIMIT`, so array
+lengths can never reveal a backlog. `totalOpenTickets` / `totalClosedTickets` carry the real
+`countTickets` totals, and the memory section renders
+`(N more open|closed tickets not shown)` from `total − shown` (clamped at 0). This also
+covers `maxClosedTicketsInPrompt: 0`, where the closed query is skipped entirely but the
+count is still reported. Without it the model silently re-files duplicates of tickets it was
+never shown.
 
 ```ts
 // parse.ts
@@ -228,6 +265,7 @@ export interface InvokeOptions {
   maxTurns: number;
   timeoutMs: number;
   allowedTools: string[];
+  disallowedTools: string[];    // REQUIRED, so no caller can silently drop the deny list
   extraArgs?: string[];
   cwd: string;                  // target repo clone
   env?: Record<string, string>;
@@ -239,8 +277,14 @@ export type InvokeResult =
 export function invokeClaude(prompt: string, opts: InvokeOptions): Promise<InvokeResult>;
 ```
 
-Builds argv: `[-p, --output-format, json, --max-turns, N, (--model M)?, --allowedTools <t>...]`
-plus extraArgs; writes the prompt to stdin and closes it. Parses stdout as the headless JSON
+Builds argv (`buildArgv`, exported for tests):
+`[-p, --output-format, json, --max-turns, N, (--model M)?, --allowedTools <t>...,
+--disallowedTools <t>...]` plus extraArgs — deny rules after the allow rules, both before
+extraArgs. Deny beats allow in Claude Code, so `--disallowedTools` is the last line of
+defense against the headless session performing a write with the developer's real
+credentials; the allow list itself is enumerated read-only `gh` subcommands rather than
+`Bash(gh:*)` (see `DEFAULT_ALLOWED_TOOLS` / `DEFAULT_DISALLOWED_TOOLS` in
+`shared/src/config.ts`). Writes the prompt to stdin and closes it. Parses stdout as the headless JSON
 envelope `{type:"result", subtype, is_error, result, num_turns, duration_ms, total_cost_usd, ...}`;
 `is_error`/error subtype → `error_result`. On timeout kill the process tree (win32:
 `taskkill /pid <pid> /T /F`). win32 spawns with `shell: true` (`.cmd` shim) — args are fixed
@@ -275,6 +319,13 @@ export function executeAction(type: string, params: Record<string, unknown>, ctx
   Promise<{ ok: true; result: string } | { ok: false; error: string }>;
 ```
 
+Param caps live in the catalog (`shared/src/action-defs.ts`): `MAX_BODY_CHARS = 25_000`
+bounds every body/comment string. Windows caps an entire command line at 32,767 characters
+and bodies travel to `gh` as an argv entry (`--body <text>`), so anything larger could never
+be spawned on this platform; oversized model output is recorded as a validation-skipped
+action instead of failing at spawn time. Titles cap at 250, labels at 50 chars / 10 per
+action.
+
 gh invocations (all include `-R owner/name`): issue.comment → `gh issue comment N -R o/r --body B`;
 issue.addLabels → `gh issue edit N -R o/r --add-label "a,b"`; pr.comment → `gh pr comment N ...`;
 issue.create → `gh issue create --title T --body B [--label l]...` (result = stdout URL);
@@ -288,15 +339,30 @@ pr.close → `gh pr close N [--comment C]`.
 export interface RunnerDeps {
   invoke: typeof invokeClaude;
   gh: GhRunner;
-  now?: () => string;           // nowIso override for tests
+  now?: () => string;                        // nowIso override for tests
+  nowMs?: () => number;                      // ms clock for staleness math (default Date.now)
+  onPulseCreated?: (pulseId: number) => void; // fires the moment the claim is won
 }
 export function runPulse(db, config: LoadedConfig, trigger: PulseTrigger, deps: RunnerDeps):
   Promise<{ pulseId: number; status: PulseStatus }>;
+
+export const STALE_PULSE_GRACE_MS = 5 * 60 * 1000;   // grace beyond an op's own timeout
+export function stalePulseCutoff(config: LoadedConfig, nowMs: number): string;
 ```
 
-Steps: (1) if `getRunningPulse` → skip (return that id, status 'running'); (2) `createPulse`;
-(3) gather state via stores + read playbooks from `config.playbooksPath` (`pulse/gather.ts`);
-(4) `buildPulsePrompt`, `setPulsePrompt`; (5) `invoke`; failure → `finishPulse` with
+`STALE_PULSE_GRACE_MS` lives here as the single source of truth and is re-exported by
+`daemon.ts`: the claim and the daemon's recovery sweep must agree on the cutoff, or one
+would resurrect what the other just expired.
+
+Steps: (1)+(2) `claimPulseStart` — overlap guard and row creation in ONE transaction, with
+`staleBefore = stalePulseCutoff(config, nowMs())`; `created: false` → return that running
+id with status 'running'. On success `deps.onPulseCreated?.(pulse.id)` fires inside the
+try/catch (a throwing hook must still close the row, never leak a 'running' one), before
+the model is invoked, so the CLI can wire signal handling to the row it now owns;
+(3) gather state via stores + read playbooks from `config.playbooksPath` (`pulse/gather.ts`
+— `.md` only, code-unit filename sort, names are the basename minus `.md`);
+(4) `buildPulsePrompt`, `setPulsePrompt`; (5) `invoke` (passing both `claude.allowedTools`
+and `claude.disallowedTools`); failure → `finishPulse` with
 error/timeout + detail, stop; (6) `parsePulseReport`; failure → status 'parse_error', store
 rawResponse, stop; (7) persist findings; (8) apply ticketOps in order (create/update/close via
 stores; op referencing unknown key → insert a warning finding, continue); (9) for each
@@ -305,29 +371,74 @@ safe → insert 'executing' (claimed), `executeAction`, finalize 'executed'/'fai
 `maxSafeActionsPerPulse` successful+failed safe executions, demote further safe actions to
 'pending_approval' with a note appended to reason; risky → 'pending_approval'; (10)
 `finishPulse` success with summary + stats from the invoke result. Every step wrapped so an
-unexpected throw finishes the pulse as 'error' rather than leaving 'running' forever.
+unexpected throw finishes the pulse as 'error' rather than leaving the row 'running'. A row
+whose owning *process* dies mid-flight is not covered by that wrapper — that is what the
+claim's stale sweep and the daemon's per-tick recovery are for.
 
 ```ts
 // scheduler.ts — thin cron wrapper, injectable for tests
 export function computeCatchUpNeeded(lastFinishedAt: string | undefined, nowMs: number, cfg): boolean;
 export function startCron(cronExpr: string, onTick: () => void): { stop(): void };  // node-cron
 // daemon.ts
-export function startDaemon(db, config: LoadedConfig, deps: RunnerDeps & { pollMs?: number }): { stop(): Promise<void> };
+export interface DaemonDeps extends RunnerDeps {
+  pollMs?: number;
+  nowMs?: () => number;                 // catch-up + staleness math (default Date.now)
+  log?: (message: string) => void;
+  startCronFn?: typeof startCron;       // so tests never wait on real cron
+}
+export function startDaemon(db, config: LoadedConfig, deps: DaemonDeps): { stop(): Promise<void> };
+export { STALE_PULSE_GRACE_MS } from "./pulse/runner.js";  // re-export: one source of truth
 ```
 
-Daemon start: `failStaleRunningPulses` (older than timeoutMs + 5 min), `failStaleExecutingActions`,
-set meta daemonStartedAt/Pid, then catch-up/runOnStart pulse if applicable (trigger 'startup');
-cron tick → runPulse('schedule') guarded by an in-process mutex AND the DB running-pulse check;
-poll loop (default 10s): heartbeat meta, `consumePulseRequest` → runPulse('manual'),
-list 'approved' actions → claim → execute → finalize. SIGINT/SIGTERM → graceful stop.
+Daemon start: read the catch-up baseline (`getLastFinishedPulse`) **before** recovery —
+recovery stamps `finished_at = now` on the zombie it expires, which would otherwise look
+like "a pulse finished a second ago" and suppress the catch-up pulse after exactly the long
+outage catch-up exists for; then `recoverStaleRows()`, set meta daemonStartedAt/Pid +
+heartbeat, then catch-up/runOnStart pulse if applicable (trigger 'startup'). Cron tick →
+runPulse('schedule') guarded by an in-process mutex AND `claimPulseStart`'s DB-level claim.
+Poll loop (default 10s): heartbeat meta, `recoverStaleRows()`, then — inside the mutex —
+`consumePulseRequest` → runPulse('manual'), then list 'approved' actions → claim → execute →
+finalize. SIGINT/SIGTERM → graceful stop.
+
+`recoverStaleRows()` runs at startup **and on every poll tick**, not only at startup: a
+pulse orphaned by a hard kill (or by Ctrl+C on a `pulse once`) blocks every later pulse, so
+waiting for the next daemon restart to notice is the one failure mode this cannot have.
+Cutoffs are recomputed from the current time each sweep, so a row too young at startup is
+still caught later — `stalePulseCutoff(config, now)` for pulses,
+`now − (DEFAULT_GH_TIMEOUT_MS + STALE_PULSE_GRACE_MS)` for `executing` actions. It is
+DB-only, so it deliberately runs *outside* the work mutex, and both cutoffs sit past the
+maximum lifetime of a live operation, so a concurrent process's healthy row is never hit.
+
+Manual-request fairness: if a consumed pulse request comes back `status: 'running'` (another
+process won the claim), the daemon calls `requestPulse` again rather than silently dropping
+the human's "run a pulse now".
 
 ```ts
-// cli.ts — commands: start | once [--trigger manual] | status | init  (+ --config <path>)
+// cli.ts — commands: start | once [--trigger manual] | status | init | help
+//                    (+ --config <path>, -h/--help)
 ```
-`init`: copy pulse.config.example.json → pulse.config.json if absent, openDb to create schema,
-print next steps. `status`: daemon heartbeat/staleness, last pulse, open tickets, pending
-approvals. `once`: single runPulse (manual), prints outcome + counts, exits nonzero on
-error/timeout/parse_error.
+`init`: copy pulse.config.example.json → pulse.config.json if absent — written to
+`INIT_CWD` (the directory `npm run` was invoked from) when no `--config` is given, so the
+file lands where the daemon and dashboard, which search upward from their own cwd, will
+find it — then openDb to create schema, print next steps. `status`: daemon
+heartbeat/staleness, last pulse, open tickets, pending approvals. `once`: single runPulse,
+prints outcome + counts, exits nonzero on error/timeout/parse_error; `--help`/`-h` are
+normalized to the `help` command by `parseArgs` (so they print usage and exit 0 instead of
+tripping the unknown-option branch and exiting 2).
+
+`once` installs SIGINT/SIGTERM handlers for the duration of the run (`withInterruptHandlers`
+removes them again afterwards, so an embedder never inherits them). On a signal,
+`markPulseInterrupted` finishes the row captured via `onPulseCreated` as
+`error: interrupted by signal (…)`, closes the DB, and exits 130 (SIGINT) / 143 (SIGTERM).
+Without it Ctrl+C leaves status 'running' and every later pulse skips itself on the overlap
+guard until a stale sweep catches it.
+
+Root package.json scripts invoke the CLI directly with tsx from the repo root —
+`daemon`/`pulse:once`/`pulse:init`/`pulse:status` = `tsx packages/core/src/cli.ts <cmd>` —
+so `npm run pulse:once -- --config <path>` forwards the flag straight to the CLI, and the
+config/DB an un-flagged `init` creates land in the repo root. The workspace-level scripts
+(`npm run -w @pulse/core once`, etc.) still exist and still work from inside
+`packages/core`; the root scripts no longer route through them.
 
 ### dashboard module — `packages/dashboard/app/`
 
@@ -347,6 +458,27 @@ params rendered per ACTION_DEFS, approve/reject; below: decided/executed history
 results/errors); `/playbooks` (render playbook files from `config.playbooksPath` — simple
 formatting, no new markdown deps). Dark zinc Tailwind theme, sidebar nav in layout.
 Status→color chips consistent across pages (one `components/` chip module).
+
+Two page-level truthfulness rules, because both pages claim to mirror something else:
+
+- **`/approvals`.** The pending list is `listActions(… limit 100)` (oldest first, the
+  daemon's execution order) but the heading count is a separate `countActions`, so it agrees
+  with the sidebar badge and the overview stat and a longer backlog does not look exactly
+  100 deep forever; when truncated the page says so in-band. "Recent decisions" uses
+  `lib/queries.ts` `recentActionIds`, ordered by
+  `COALESCE(decided_at, executed_at, created_at) DESC, id DESC` — *decision* recency, not
+  creation order. `decided_at` covers approve/reject, `executed_at` covers auto-executed
+  safe actions (never decided by a human), `created_at` covers 'skipped' rows which get
+  neither; the id tiebreak makes the order total and stable. Ordering by id would bury an
+  action approved a second ago behind everything proposed since — and drop it off the panel
+  entirely once 25 newer actions exist, which is the common case.
+- **`/playbooks`.** `lib/playbooks.ts` must mirror `core/src/pulse/gather.ts` exactly:
+  `.md` only (`PLAYBOOK_EXTENSION`), plain code-unit sort (not `localeCompare`, which is not
+  deterministic across machines), and `name` = basename minus `.md` with `fileName` kept
+  alongside for display. Listing `.txt`/`.markdown` files, or ordering by locale collation,
+  would advertise instructions the agent never received in an order it never saw. Unreadable
+  files are reported in-band (gather.ts silently skips them, and pointing at the broken file
+  is the reason this page exists).
 
 ## Error-handling philosophy
 

@@ -1,3 +1,4 @@
+import type { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it } from "vitest";
 import { META_KEYS, type ActionRow } from "@pulse/shared";
 import {
@@ -7,9 +8,12 @@ import {
   getAction,
   getMeta,
   getPulse,
+  hasPendingPulseRequest,
   insertAction,
   listActions,
   listPulses,
+  openDb,
+  closeDb,
   requestPulse,
 } from "@pulse/shared/db";
 import type { InvokeResult } from "./claude/invoke.js";
@@ -29,13 +33,49 @@ import {
 // real minute boundary), and a fake invoker — no subprocesses at all.
 
 const running: DaemonHandle[] = [];
+const extraConnections: DatabaseSync[] = [];
 
 afterEach(async () => {
   while (running.length > 0) {
     await running.pop()?.stop();
   }
+  while (extraConnections.length > 0) {
+    try {
+      closeDb(extraConnections.pop() as DatabaseSync);
+    } catch {
+      /* already closed */
+    }
+  }
   cleanupWorkspaces();
 });
+
+/** A second connection to the workspace db, standing in for another process. */
+function otherProcess(ws: Workspace): DatabaseSync {
+  const db = openDb(ws.config.dbPath);
+  extraConnections.push(db);
+  return db;
+}
+
+/** ISO timestamp `ms` milliseconds in the past. */
+function agoIso(ms: number): string {
+  return new Date(Date.now() - ms).toISOString();
+}
+
+function requestsConsumed(db: DatabaseSync): number {
+  return (
+    db.prepare("SELECT COUNT(*) AS n FROM pulse_requests WHERE consumed_at IS NOT NULL").get() as {
+      n: number;
+    }
+  ).n;
+}
+
+function requestsPending(db: DatabaseSync): number {
+  return (
+    db.prepare("SELECT COUNT(*) AS n FROM pulse_requests WHERE consumed_at IS NULL").get() as {
+      n: number;
+    }
+  ).n;
+}
 
 function track(handle: DaemonHandle): DaemonHandle {
   running.push(handle);
@@ -94,14 +134,20 @@ describe("startDaemon — startup", () => {
       Date.now() - (ws.config.claude.timeoutMs + STALE_PULSE_GRACE_MS + 60_000),
     ).toISOString();
     const stale = createPulse(ws.db, "schedule", () => staleStart);
-    const staleAction = insertAction(ws.db, {
-      pulseId: stale.id,
-      type: "gh.issue.comment",
-      params: { number: 1, body: "x" },
-      risk: "safe",
-      reason: "",
-      status: "executing",
-    });
+    const staleAction = insertAction(
+      ws.db,
+      {
+        pulseId: stale.id,
+        type: "gh.issue.comment",
+        params: { number: 1, body: "x" },
+        risk: "safe",
+        reason: "",
+        status: "executing",
+      },
+      // Older than any gh call could still be alive (see the cutoff test
+      // below: a young 'executing' row belongs to a live process).
+      () => agoIso(60 * 60 * 1000),
+    );
 
     track(
       startDaemon(ws.db, ws.config, {
@@ -215,6 +261,35 @@ describe("startDaemon — startup", () => {
     expect(invoke.prompts).toEqual([]);
   });
 
+  it("runs the catch-up pulse after a long outage even when recovery expires a zombie", async () => {
+    // F4: recovery stamps finished_at = now on the pulse it expires. Reading
+    // the catch-up baseline AFTER that made a 9-hour outage look like "a pulse
+    // finished a moment ago", so the catch-up pulse never fired — precisely
+    // when it was most needed.
+    const ws = makeWorkspace({
+      config: { schedule: { runOnStart: false, catchUp: true, catchUpAfterMs: 60 * 60 * 1000 } },
+    });
+    const nineHours = 9 * 60 * 60 * 1000;
+    const zombie = createPulse(ws.db, "schedule", () => agoIso(nineHours));
+
+    track(
+      startDaemon(ws.db, ws.config, {
+        invoke: fakeInvoke(okReport("caught up")).invoke,
+        gh: recordingGh().gh,
+        pollMs: 20,
+        log: () => {},
+        startCronFn: fakeCron().startCronFn,
+      }),
+    );
+
+    // The zombie is still recovered...
+    expect(getPulse(ws.db, zombie.id)?.status).toBe("error");
+    // ...and it does not count as "a pulse finished just now".
+    await waitFor(() => listPulses(ws.db).length === 2, "the catch-up pulse");
+    await waitFor(() => listPulses(ws.db)[0]?.status === "success", "it to finish");
+    expect(listPulses(ws.db)[0]?.trigger).toBe("startup");
+  });
+
   it("passes the configured cron expression through and fails fast on a bad one", () => {
     const ws = makeWorkspace({ config: { schedule: { cron: "*/5 * * * *" } } });
     const cron = fakeCron();
@@ -292,6 +367,122 @@ describe("startDaemon — loops", () => {
     // No further pulses without another request.
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(listPulses(ws.db)).toHaveLength(1);
+  });
+
+  it("recovers a pulse orphaned AFTER startup, on a poll tick, without a restart", async () => {
+    // F1: recovery used to run once, at startup. A pulse orphaned by a hard
+    // kill while the daemon was already up (or one younger than the cutoff at
+    // startup) stayed 'running' forever: every later pulse was skipped, manual
+    // requests were never consumed, and the heartbeat stayed green.
+    const ws = makeWorkspace();
+    track(
+      startDaemon(ws.db, ws.config, {
+        invoke: fakeInvoke(okReport()).invoke,
+        gh: recordingGh().gh,
+        pollMs: 20,
+        log: () => {},
+        startCronFn: fakeCron().startCronFn,
+      }),
+    );
+
+    // Orphaned by another process AFTER the daemon booted, older than
+    // claude.timeoutMs + grace.
+    const orphan = createPulse(ws.db, "manual", () =>
+      agoIso(ws.config.claude.timeoutMs + STALE_PULSE_GRACE_MS + 60_000),
+    );
+    expect(getPulse(ws.db, orphan.id)?.status).toBe("running");
+
+    await waitFor(() => getPulse(ws.db, orphan.id)?.status === "error", "the poll-tick recovery");
+    expect(getPulse(ws.db, orphan.id)?.error).toContain("Stale running pulse");
+    expect(getPulse(ws.db, orphan.id)?.finishedAt).not.toBeNull();
+  });
+
+  it("poll-tick recovery fails an abandoned action but spares a live young one", async () => {
+    // F3: the sweep used to flip EVERY 'executing' row, including one owned by
+    // a concurrent `pulse once` whose gh call was still in flight.
+    const ws = makeWorkspace();
+    const seed = createPulse(ws.db, "manual");
+    finishPulse(ws.db, seed.id, { status: "success", summary: "seed" });
+
+    const abandoned = insertAction(
+      ws.db,
+      {
+        pulseId: seed.id,
+        type: "gh.issue.comment",
+        params: { number: 1, body: "x" },
+        risk: "safe",
+        reason: "",
+        status: "executing",
+      },
+      () => agoIso(60 * 60 * 1000),
+    );
+    const live = insertAction(ws.db, {
+      pulseId: seed.id,
+      type: "gh.issue.comment",
+      params: { number: 2, body: "y" },
+      risk: "safe",
+      reason: "",
+      status: "executing",
+    });
+
+    track(
+      startDaemon(ws.db, ws.config, {
+        invoke: fakeInvoke(okReport()).invoke,
+        gh: recordingGh().gh,
+        pollMs: 20,
+        log: () => {},
+        startCronFn: fakeCron().startCronFn,
+      }),
+    );
+
+    await waitFor(() => getAction(ws.db, abandoned.id)?.status === "failed", "the stale action");
+    // Several more poll ticks: the young row must survive all of them.
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    expect(getAction(ws.db, live.id)?.status).toBe("executing");
+    expect(getAction(ws.db, live.id)?.error).toBeNull();
+  });
+
+  it("re-queues a pulse request when another process wins the start claim", async () => {
+    // F2 (secondary): the poll loop consumes the request BEFORE runPulse claims
+    // the run. If the claim then loses, the human's "run a pulse now" would be
+    // silently swallowed.
+    const ws = makeWorkspace();
+    const interloper = otherProcess(ws);
+    const invoke = fakeInvoke(okReport("must not run"));
+
+    let armed = false;
+    let fired = false;
+    track(
+      startDaemon(ws.db, ws.config, {
+        invoke: invoke.invoke,
+        gh: recordingGh().gh,
+        pollMs: 20,
+        log: () => {},
+        startCronFn: fakeCron().startCronFn,
+        // runPulse reads this clock immediately before claiming the run, and
+        // by then the request has already been consumed — which is exactly the
+        // window where another process can steal the claim. Grabbing it here
+        // makes that race deterministic instead of hoping for a collision.
+        nowMs: () => {
+          if (armed && !fired && !hasPendingPulseRequest(ws.db) && requestsConsumed(ws.db) === 1) {
+            fired = true;
+            createPulse(interloper, "schedule");
+          }
+          return Date.now();
+        },
+      }),
+    );
+
+    armed = true;
+    requestPulse(ws.db);
+
+    await waitFor(() => fired, "the interloping pulse to be created");
+    await waitFor(() => hasPendingPulseRequest(ws.db), "the request to be re-queued");
+
+    // The daemon never ran its own pulse, and the request survived.
+    expect(invoke.prompts).toEqual([]);
+    expect(listPulses(ws.db).map((p) => p.trigger)).toEqual(["schedule"]);
+    expect(requestsPending(ws.db)).toBe(1);
   });
 
   it("executes approved actions in the poll loop and leaves pending ones alone", async () => {

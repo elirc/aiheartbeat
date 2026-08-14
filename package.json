@@ -9,10 +9,10 @@
   "scripts": {
     "test": "npm run test -ws --if-present",
     "typecheck": "npm run typecheck -ws --if-present",
-    "daemon": "npm run -w @pulse/core start",
-    "pulse:once": "npm run -w @pulse/core once",
-    "pulse:init": "npm run -w @pulse/core init",
-    "pulse:status": "npm run -w @pulse/core status",
+    "daemon": "tsx packages/core/src/cli.ts start",
+    "pulse:once": "tsx packages/core/src/cli.ts once",
+    "pulse:init": "tsx packages/core/src/cli.ts init",
+    "pulse:status": "tsx packages/core/src/cli.ts status",
     "dashboard": "npm run -w @pulse/dashboard dev",
     "dashboard:build": "npm run -w @pulse/dashboard build",
     "smoke": "node scripts/smoke.mjs"

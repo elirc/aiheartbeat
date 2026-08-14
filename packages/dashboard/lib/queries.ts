@@ -53,20 +53,34 @@ export function listTicketEventsByPulse(db: Db, pulseId: number, limit = 200): P
 }
 
 /**
- * IDs of the most recently created actions in the given statuses, newest first.
+ * IDs of the most recently *decided or executed* actions in the given statuses,
+ * newest first.
+ *
+ * Recency here is when the row last changed, NOT when it was created: an action
+ * proposed days ago and approved a second ago belongs at the top of a "recent
+ * decisions" panel. Ordering by id (creation order) would bury it behind every
+ * action proposed since — and drop it off the panel entirely once more than
+ * `limit` newer actions exist, which is the common case (safe actions execute
+ * automatically every pulse while a risky one waits for a human).
+ *
+ * So: COALESCE(decided_at, executed_at, created_at) — decided_at covers
+ * approve/reject, executed_at covers auto-executed safe actions (never decided
+ * by a human), created_at covers 'skipped' rows, which get neither. Ties break
+ * on id DESC so the order is total and stable. ISO 8601 UTC strings sort
+ * lexicographically the same way they sort chronologically.
  *
  * The store's listActions() is ascending-only (the daemon needs FIFO), so a
- * "recent decisions" panel built on it would freeze on the oldest rows once
- * there are more actions than the limit. Only the ids come from this query —
- * the rows themselves are still read through getAction(), so the row mapping
- * lives in exactly one place.
+ * panel built on it would freeze on the oldest rows once there are more actions
+ * than the limit. Only the ids come from this query — the rows themselves are
+ * still read through getAction(), so the row mapping lives in exactly one place.
  */
 export function recentActionIds(db: Db, statuses: ActionStatus[], limit = 25): number[] {
   if (statuses.length === 0) return [];
   const placeholders = statuses.map(() => "?").join(", ");
   const rows = db
     .prepare(
-      `SELECT id FROM actions WHERE status IN (${placeholders}) ORDER BY id DESC LIMIT ?`,
+      `SELECT id FROM actions WHERE status IN (${placeholders}) ` +
+        "ORDER BY COALESCE(decided_at, executed_at, created_at) DESC, id DESC LIMIT ?",
     )
     .all(...statuses, limit) as unknown as { id: number }[];
   return rows.map((row) => Number(row.id));

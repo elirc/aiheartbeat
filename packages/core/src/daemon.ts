@@ -16,10 +16,18 @@ import {
   getRunningPulse,
   hasPendingPulseRequest,
   listActions,
+  requestPulse,
   setMeta,
 } from "@pulse/shared/db";
 import { executeAction, type ActionContext } from "./actions/execute.js";
-import { runPulse, type RunnerDeps } from "./pulse/runner.js";
+import { DEFAULT_GH_TIMEOUT_MS } from "./actions/gh.js";
+import {
+  runPulse,
+  stalePulseCutoff,
+  STALE_PULSE_GRACE_MS,
+  type RunnerDeps,
+  type RunPulseResult,
+} from "./pulse/runner.js";
 import { computeCatchUpNeeded, startCron, type CronHandle } from "./scheduler.js";
 
 // The daemon: cron ticks, manual pulse requests, and approved-action execution,
@@ -29,8 +37,10 @@ import { computeCatchUpNeeded, startCron, type CronHandle } from "./scheduler.js
 
 export const DEFAULT_POLL_MS = 10_000;
 
-/** Extra grace beyond claude.timeoutMs before a 'running' pulse is called stale. */
-export const STALE_PULSE_GRACE_MS = 5 * 60 * 1000;
+// The staleness grace lives with the runner's claim (one source of truth for
+// both the claim and this daemon's recovery sweep); re-exported here because
+// it is part of the daemon's observable configuration.
+export { STALE_PULSE_GRACE_MS } from "./pulse/runner.js";
 
 export interface DaemonDeps extends RunnerDeps {
   /** Poll interval for heartbeat + pulse requests + approved actions. */
@@ -124,9 +134,39 @@ export function startDaemon(
     void work;
   }
 
-  async function pulse(trigger: PulseTrigger): Promise<void> {
-    const result = await runPulse(db, config, trigger, deps);
+  async function pulse(trigger: PulseTrigger): Promise<RunPulseResult> {
+    const result = await runPulse(db, config, trigger, { ...deps, nowMs });
     log(`${trigger} pulse #${result.pulseId} -> ${result.status}`);
+    return result;
+  }
+
+  /**
+   * Expire rows abandoned by a process that died mid-flight. Runs at startup
+   * AND on every poll tick: a pulse orphaned by a hard kill (or by Ctrl+C on a
+   * `pulse once`) blocks every later pulse, so waiting for the next daemon
+   * restart to notice is exactly the failure mode we cannot have. Cutoffs are
+   * recomputed from the current time on each sweep, so a row that was too
+   * young at startup is still caught later.
+   *
+   * DB-only, so it deliberately runs outside the work mutex — and both cutoffs
+   * are past the maximum lifetime of a live operation (claude.timeoutMs / the
+   * gh timeout, plus grace), so a concurrent process's live row is never hit.
+   */
+  function recoverStaleRows(): void {
+    try {
+      const at = nowMs();
+      const stalePulses = failStaleRunningPulses(db, stalePulseCutoff(config, at), now);
+      const staleActions = failStaleExecutingActions(
+        db,
+        new Date(at - (DEFAULT_GH_TIMEOUT_MS + STALE_PULSE_GRACE_MS)).toISOString(),
+        now,
+      );
+      if (stalePulses > 0 || staleActions > 0) {
+        log(`recovered ${stalePulses} stale pulse(s) and ${staleActions} stale action(s)`);
+      }
+    } catch (err) {
+      log(`stale-row recovery failed: ${errMessage(err)}`);
+    }
   }
 
   async function drainApprovedActions(): Promise<void> {
@@ -147,32 +187,39 @@ export function startDaemon(
     } catch (err) {
       log(`could not record last_scheduled_at: ${errMessage(err)}`);
     }
-    startWork("scheduled pulse", () => pulse("schedule"));
+    startWork("scheduled pulse", async () => {
+      await pulse("schedule");
+    });
   });
 
   try {
+    // --- Read the catch-up baseline BEFORE recovery. Recovery stamps
+    // finished_at = now on the zombie it expires, and that row would then look
+    // like "a pulse finished a second ago" — suppressing the catch-up pulse
+    // after exactly the long outage catch-up exists for. A pulse that never
+    // completed is not a finished pulse.
+    const lastFinishedBeforeRecovery = getLastFinishedPulse(db);
+
     // --- startup recovery: nothing may stay 'running'/'executing' across a restart.
-    const staleBefore = new Date(
-      nowMs() - (config.claude.timeoutMs + STALE_PULSE_GRACE_MS),
-    ).toISOString();
-    const stalePulses = failStaleRunningPulses(db, staleBefore, now);
-    const staleActions = failStaleExecutingActions(db, now);
-    if (stalePulses > 0 || staleActions > 0) {
-      log(`recovered ${stalePulses} stale pulse(s) and ${staleActions} stale action(s)`);
-    }
+    recoverStaleRows();
 
     setMeta(db, META_KEYS.daemonStartedAt, now());
     setMeta(db, META_KEYS.daemonPid, String(process.pid));
     setMeta(db, META_KEYS.daemonHeartbeatAt, now());
 
     // --- startup pulse (runOnStart, or catch-up after downtime).
-    const lastFinished = getLastFinishedPulse(db);
-    const catchUp = computeCatchUpNeeded(lastFinished?.finishedAt, nowMs(), config.schedule);
+    const catchUp = computeCatchUpNeeded(
+      lastFinishedBeforeRecovery?.finishedAt,
+      nowMs(),
+      config.schedule,
+    );
     if (config.schedule.runOnStart || catchUp) {
       log(
         config.schedule.runOnStart ? "running startup pulse (runOnStart)" : "running catch-up pulse",
       );
-      startWork("startup pulse", () => pulse("startup"));
+      startWork("startup pulse", async () => {
+        await pulse("startup");
+      });
     }
   } catch (err) {
     // Startup failed after the schedule was created — do not leak a live cron.
@@ -196,11 +243,19 @@ export function startDaemon(
     } catch (err) {
       log(`heartbeat write failed: ${errMessage(err)}`);
     }
+    recoverStaleRows();
     startWork("poll", async () => {
       // Only consume a request we can actually serve: if some other process
       // holds a running pulse, leave the request for the next tick.
       if (hasPendingPulseRequest(db) && !getRunningPulse(db) && consumePulseRequest(db, now)) {
-        await pulse("manual");
+        const result = await pulse("manual");
+        if (result.status === "running") {
+          // We lost the start claim to another process, so this request was
+          // consumed without being served. Put it back rather than silently
+          // dropping the human's "run a pulse now".
+          requestPulse(db, now);
+          log("pulse request re-queued: another process holds the running pulse");
+        }
       }
       await drainApprovedActions();
     });

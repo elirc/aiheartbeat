@@ -1,12 +1,18 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { META_KEYS } from "../types.js";
 import { closeDb, migrate, openDb } from "./connection.js";
 import { getMeta } from "./meta.js";
 import { createPulse, getPulse } from "./pulses.js";
-import { makeTempDb, type TempDbHandle } from "./test-helpers.js";
+import {
+  DB_MODULE_URL,
+  makeTempDb,
+  runConcurrentChildren,
+  type TempDbHandle,
+} from "./test-helpers.js";
 
 describe("openDb / migrate / closeDb", () => {
   let h: TempDbHandle;
@@ -30,6 +36,18 @@ describe("openDb / migrate / closeDb", () => {
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it("sets busy_timeout before journal_mode (the WAL switch must be able to wait)", () => {
+    // Order matters, not just the final values: the one-time journal_mode
+    // switch takes an exclusive lock, and with busy_timeout still at its 0
+    // default a concurrent first open fails immediately with SQLITE_BUSY.
+    const source = fs.readFileSync(new URL("./connection.ts", import.meta.url), "utf8");
+    const busyAt = source.indexOf("PRAGMA busy_timeout");
+    const walAt = source.indexOf("PRAGMA journal_mode");
+    expect(busyAt).toBeGreaterThan(-1);
+    expect(walAt).toBeGreaterThan(-1);
+    expect(busyAt).toBeLessThan(walAt);
   });
 
   it("sets journal_mode=WAL, foreign_keys=ON, busy_timeout=5000", () => {
@@ -102,6 +120,93 @@ describe("openDb / migrate / closeDb", () => {
         .run(),
     ).toThrow(/CHECK|constraint/i);
   });
+
+  it("a connection whose version check went stale skips the migration instead of re-running it", () => {
+    // The migration race, made deterministic: the loser reads schema_version
+    // (0), and the winner applies v1 in full before the loser reaches the
+    // write lock. Re-reading the version INSIDE the transaction is what turns
+    // this from "table pulses already exists" into a clean skip.
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-db-stale-"));
+    try {
+      const dbPath = path.join(dir, "pulse.db");
+      const loser = new DatabaseSync(dbPath);
+      const winner = new DatabaseSync(dbPath);
+      try {
+        for (const db of [loser, winner]) db.exec("PRAGMA busy_timeout = 5000;");
+
+        let winnerRan = false;
+        migrate(loser, {
+          beforeWriteLock: () => {
+            if (winnerRan) return;
+            winnerRan = true;
+            migrate(winner);
+          },
+        });
+
+        expect(winnerRan).toBe(true);
+        expect(getMeta(loser, META_KEYS.schemaVersion)).toBe("1");
+        expect(
+          loser
+            .prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name='pulses'")
+            .get(),
+        ).toEqual({ n: 1 });
+        // The db is usable from both connections afterwards.
+        expect(createPulse(winner, "manual").id).toBe(1);
+        expect(getPulse(loser, 1)?.trigger).toBe("manual");
+      } finally {
+        loser.close();
+        winner.close();
+      }
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("two processes opening the same brand-new db both succeed (migration race)", async () => {
+    // The daemon and the dashboard can be started together against a db file
+    // that does not exist yet. Both then run migration v1: the loser used to
+    // die with "table pulses already exists" (its version read happened before
+    // the write transaction), or with SQLITE_BUSY on the WAL switch.
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-db-race-"));
+    try {
+      const dbPath = path.join(dir, "fresh", "pulse.db");
+      const results = await runConcurrentChildren(
+        [
+          // A static import is hoisted above the start barrier, so module
+          // loading is not part of what the children race on.
+          `import { openDb, closeDb, getMeta } from ${JSON.stringify(DB_MODULE_URL)};`,
+          `const db = openDb(dbPath);`,
+          `process.stdout.write(JSON.stringify({`,
+          `  index,`,
+          `  version: getMeta(db, "schema_version"),`,
+          `  tables: (db.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name='pulses'").get() as { n: number }).n,`,
+          `}));`,
+          `closeDb(db);`,
+        ].join("\n"),
+        2,
+        dbPath,
+      );
+
+      for (const result of results) {
+        expect(
+          { code: result.code, stderr: result.stderr },
+          `child failed: ${result.stderr}`,
+        ).toMatchObject({ code: 0 });
+        expect(JSON.parse(result.stdout)).toMatchObject({ version: "1", tables: 1 });
+      }
+
+      // And the file is a normal, singly-migrated db afterwards.
+      const db = openDb(dbPath);
+      try {
+        expect(getMeta(db, META_KEYS.schemaVersion)).toBe("1");
+        expect(createPulse(db, "manual").id).toBe(1);
+      } finally {
+        closeDb(db);
+      }
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }, 60_000);
 
   it("closeDb closes the connection (subsequent queries throw)", () => {
     closeDb(h.db);

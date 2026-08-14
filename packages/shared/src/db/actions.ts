@@ -155,16 +155,27 @@ export function decideAction(
 }
 
 /**
- * Daemon-restart recovery: anything still 'executing' when the daemon comes
- * back up can no longer be trusted — mark it failed. Returns rows updated.
+ * Recovery sweep: an action still 'executing' long after any gh call could
+ * still be alive was abandoned (crash, hard kill) — mark it failed.
+ *
+ * `olderThanIso` is mandatory and compared against `created_at`, because this
+ * also runs while other processes are alive: a `pulse once` in another process
+ * can legitimately hold an 'executing' row for the length of its gh call, and
+ * flipping THAT row to 'failed' would both lie about the outcome and let the
+ * same action be executed twice. Only rows older than the cutoff are touched.
+ * ISO 8601 UTC strings compare correctly as text. Returns rows updated.
  */
-export function failStaleExecutingActions(db: DatabaseSync, now: () => string = nowIso): number {
+export function failStaleExecutingActions(
+  db: DatabaseSync,
+  olderThanIso: string,
+  now: () => string = nowIso,
+): number {
   const res = db
     .prepare(
       "UPDATE actions SET status = 'failed', executed_at = ?, " +
-        "error = 'Marked failed: daemon restarted while action was executing' " +
-        "WHERE status = 'executing'",
+        "error = 'Marked failed: action was abandoned while executing (stale recovery)' " +
+        "WHERE status = 'executing' AND created_at < ?",
     )
-    .run(now());
+    .run(now(), olderThanIso);
   return Number(res.changes);
 }

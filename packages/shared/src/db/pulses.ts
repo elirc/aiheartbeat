@@ -1,6 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import { nowIso } from "../types.js";
 import type { PulseRow, PulseStatus, PulseTrigger } from "../types.js";
+import { withTransaction } from "./connection.js";
 
 // Pulse store: one row per heartbeat run.
 
@@ -123,9 +124,13 @@ export function getLastFinishedPulse(db: DatabaseSync): PulseRow | undefined {
 }
 
 /**
- * Daemon-restart recovery: any pulse still 'running' that started before
+ * Recovery sweep: any pulse still 'running' that started before
  * `olderThanIso` is flipped to 'error'. Returns the number of rows updated.
  * ISO 8601 UTC strings compare correctly as text.
+ *
+ * Runs at daemon start, on every daemon poll tick, and inside
+ * `claimPulseStart` — an orphan (hard kill, Ctrl+C on `pulse once`) must not
+ * be able to wedge every later pulse until the next restart.
  */
 export function failStaleRunningPulses(
   db: DatabaseSync,
@@ -135,9 +140,48 @@ export function failStaleRunningPulses(
   const res = db
     .prepare(
       "UPDATE pulses SET status = 'error', finished_at = ?, " +
-        "error = 'Stale running pulse marked failed (daemon restart recovery)' " +
+        "error = 'Stale running pulse marked failed (stale recovery)' " +
         "WHERE status = 'running' AND started_at < ?",
     )
     .run(now(), olderThanIso);
   return Number(res.changes);
+}
+
+export type ClaimPulseStartResult =
+  | { created: true; pulse: PulseRow }
+  | { created: false; running: PulseRow };
+
+/**
+ * Atomically start a pulse, or report the one already running.
+ *
+ * This is the cross-process overlap guard. A bare `getRunningPulse` followed
+ * by a bare `createPulse` is a check-then-act race: the daemon's cron tick and
+ * a `pulse once` (or two daemons) can both read "nothing running" and both
+ * insert, producing two concurrent pulses with duplicate gh side effects.
+ * Here the whole read-decide-insert sequence happens under one BEGIN IMMEDIATE
+ * write lock, so exactly one caller can ever get `created: true`.
+ *
+ * The same transaction ALSO expires a 'running' row that started before
+ * `opts.staleBefore`, which makes the claim self-healing: an orphaned pulse is
+ * cleared by the next caller instead of blocking every pulse until the daemon
+ * happens to restart. Callers derive `staleBefore` from the longest a pulse
+ * could legitimately still be alive (claude's timeout plus a grace margin).
+ */
+export function claimPulseStart(
+  db: DatabaseSync,
+  trigger: PulseTrigger,
+  opts: { staleBefore: string },
+  now: () => string = nowIso,
+): ClaimPulseStartResult {
+  return withTransaction(db, () => {
+    let running = getRunningPulse(db);
+    // Only sweep when there is actually something that looks abandoned, so the
+    // common path is one indexed read instead of a table-wide UPDATE.
+    if (running && running.startedAt < opts.staleBefore) {
+      failStaleRunningPulses(db, opts.staleBefore, now);
+      running = getRunningPulse(db);
+    }
+    if (running) return { created: false, running };
+    return { created: true, pulse: createPulse(db, trigger, now) };
+  });
 }

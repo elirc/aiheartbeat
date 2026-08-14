@@ -13,6 +13,16 @@ export interface PromptInput {
   lastPulse?: { summary: string; finishedAt: string; status: string };
   playbooks: { name: string; content: string }[];
   limits: LoadedConfig["limits"];
+  /**
+   * True number of open tickets in the store, which may exceed
+   * `openTickets.length` because the gatherer already queries with the prompt
+   * cap as its LIMIT. Supplying it lets the prompt tell the model how much of
+   * its memory is hidden (otherwise it silently re-files duplicates of tickets
+   * it cannot see). Absent → fall back to the length of the arrays.
+   */
+  totalOpenTickets?: number;
+  /** Same for closed tickets; also covers maxClosedTicketsInPrompt = 0. */
+  totalClosedTickets?: number;
 }
 
 export function buildPulsePrompt(input: PromptInput): string {
@@ -44,35 +54,52 @@ function renderPreamble(input: PromptInput): string {
   ].join("\n");
 }
 
+/**
+ * How many tickets exist beyond the ones rendered. Prefers the caller-supplied
+ * true total (the gatherer queries with LIMIT = cap, so the array alone can
+ * never reveal a backlog); falls back to array arithmetic when absent.
+ */
+function hiddenCount(total: number | undefined, arrayLength: number, shownLength: number): number {
+  return Math.max(0, (total ?? arrayLength) - shownLength);
+}
+
 function renderTicketMemory(input: PromptInput): string {
   const lines: string[] = ["## Ticket memory", "", "### Open tickets", ""];
 
-  if (input.openTickets.length === 0) {
+  const openShown = input.openTickets.slice(0, input.limits.maxOpenTicketsInPrompt);
+  const openHidden = hiddenCount(
+    input.totalOpenTickets,
+    input.openTickets.length,
+    openShown.length,
+  );
+  if (openShown.length === 0 && openHidden === 0) {
     lines.push("No open tickets.");
   } else {
-    const shown = input.openTickets.slice(0, input.limits.maxOpenTicketsInPrompt);
-    const hidden = input.openTickets.length - shown.length;
-    for (const ticket of shown) {
+    for (const ticket of openShown) {
       lines.push(renderOpenTicket(ticket, input.limits.maxTicketBodyChars), "");
     }
-    if (hidden > 0) {
-      lines.push(`(${hidden} more open ${plural(hidden, "ticket")} not shown)`);
+    if (openHidden > 0) {
+      lines.push(`(${openHidden} more open ${plural(openHidden, "ticket")} not shown)`);
     } else {
       lines.pop(); // drop trailing blank line
     }
   }
 
   lines.push("", "### Recently closed tickets", "");
-  if (input.recentlyClosed.length === 0) {
+  const closedShown = input.recentlyClosed.slice(0, input.limits.maxClosedTicketsInPrompt);
+  const closedHidden = hiddenCount(
+    input.totalClosedTickets,
+    input.recentlyClosed.length,
+    closedShown.length,
+  );
+  if (closedShown.length === 0 && closedHidden === 0) {
     lines.push("No recently closed tickets.");
   } else {
-    const shown = input.recentlyClosed.slice(0, input.limits.maxClosedTicketsInPrompt);
-    const hidden = input.recentlyClosed.length - shown.length;
-    for (const ticket of shown) {
+    for (const ticket of closedShown) {
       lines.push(`- ${ticket.key}: ${ticket.title}`);
     }
-    if (hidden > 0) {
-      lines.push(`(${hidden} more closed ${plural(hidden, "ticket")} not shown)`);
+    if (closedHidden > 0) {
+      lines.push(`(${closedHidden} more closed ${plural(closedHidden, "ticket")} not shown)`);
     }
   }
 

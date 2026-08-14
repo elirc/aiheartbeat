@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import type { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import {
   CONFIG_FILENAME,
@@ -14,6 +15,7 @@ import {
   closeDb,
   countActions,
   countTickets,
+  finishPulse,
   getLastFinishedPulse,
   getMeta,
   getPulse,
@@ -24,7 +26,7 @@ import {
 import { makeGhRunner } from "./actions/gh.js";
 import { invokeClaude } from "./claude/invoke.js";
 import { startDaemon } from "./daemon.js";
-import { runPulse } from "./pulse/runner.js";
+import { runPulse, type RunnerDeps } from "./pulse/runner.js";
 
 // pulse CLI: start | once | status | init  (+ --config <path>)
 // Run as `tsx src/cli.ts <command>` (see the root package.json scripts).
@@ -51,6 +53,9 @@ export interface ParsedArgs {
 
 const TRIGGERS: readonly string[] = ["manual", "schedule", "startup"];
 
+/** `--help` / `-h` are normalized to this word command by parseArgs. */
+const HELP_COMMAND = "help";
+
 export function parseArgs(argv: string[]): ParsedArgs {
   const parsed: ParsedArgs = {
     command: undefined,
@@ -72,6 +77,10 @@ export function parseArgs(argv: string[]): ParsedArgs {
         return { ...parsed, error: `--trigger must be one of ${TRIGGERS.join(" | ")}` };
       }
       parsed.trigger = value as PulseTrigger;
+    } else if (arg === "--help" || arg === "-h") {
+      // Must precede the generic dash branch, or `pulse --help` would be an
+      // "Unknown option" (exit 2) instead of the usage text (exit 0).
+      return { ...parsed, command: HELP_COMMAND };
     } else if (arg.startsWith("-")) {
       return { ...parsed, error: `Unknown option "${arg}"` };
     } else if (parsed.command === undefined) {
@@ -93,11 +102,13 @@ const USAGE = [
   "  once      run a single pulse now and print the outcome",
   "  start     run the daemon (cron schedule + manual requests + approvals)",
   "  status    show daemon heartbeat, last pulse, open tickets, pending approvals",
+  "  help      print this usage (same as --help / -h)",
   "",
   "Options:",
   "  --config <path>   path to pulse.config.json (default: PULSE_CONFIG, else",
   "                    the nearest pulse.config.json searching upward from cwd)",
   "  --trigger <t>     `once` only: manual | schedule | startup (default manual)",
+  "  -h, --help        print this usage and exit 0",
 ].join("\n");
 
 function errMessage(err: unknown): string {
@@ -113,7 +124,7 @@ export async function runCli(argv: string[], io: CliIo = defaultIo): Promise<num
     io.err(USAGE);
     return 2;
   }
-  if (args.command === undefined || args.command === "help" || args.command === "--help") {
+  if (args.command === undefined || args.command === HELP_COMMAND) {
     io.out(USAGE);
     return args.command === undefined ? 2 : 0;
   }
@@ -149,10 +160,21 @@ function findExampleConfig(targetDir: string): string | undefined {
   return candidates.find((candidate) => fs.existsSync(candidate));
 }
 
+/**
+ * Where an un-flagged `init` should write the config. npm sets INIT_CWD to the
+ * directory the user actually invoked `npm run` from, which — if the script is
+ * ever routed through a workspace wrapper — is the only place both the daemon
+ * and the dashboard (which search upward from their own cwd) can find it.
+ */
+function initTargetDir(): string {
+  const initCwd = process.env.INIT_CWD;
+  return initCwd !== undefined && initCwd.length > 0 ? initCwd : process.cwd();
+}
+
 export function cmdInit(configPath: string | undefined, io: CliIo): number {
   const target = configPath
     ? path.resolve(configPath)
-    : path.join(process.cwd(), CONFIG_FILENAME);
+    : path.join(initTargetDir(), CONFIG_FILENAME);
 
   if (fs.existsSync(target)) {
     io.out(`Config already exists at ${target} — left untouched.`);
@@ -189,6 +211,45 @@ function productionDeps(config: LoadedConfig): { invoke: typeof invokeClaude; gh
   return { invoke: invokeClaude, gh: makeGhRunner(config.ghCommand) };
 }
 
+/**
+ * Best-effort close-out of an in-flight pulse row when a signal kills `once`.
+ * Without it, Ctrl+C leaves status 'running' forever and every later pulse
+ * (daemon included) skips itself on the overlap guard.
+ */
+export function markPulseInterrupted(
+  db: DatabaseSync,
+  pulseId: number | undefined,
+  signal: string,
+  io: CliIo,
+): void {
+  if (pulseId === undefined) return;
+  try {
+    finishPulse(db, pulseId, { status: "error", error: `interrupted by signal (${signal})` });
+  } catch (err) {
+    io.err(`Could not mark pulse #${pulseId} interrupted: ${errMessage(err)}`);
+  }
+}
+
+/**
+ * Runs `run` with SIGINT/SIGTERM handlers installed, removing them again as
+ * soon as it settles so a long-lived embedder never inherits our handlers.
+ */
+export async function withInterruptHandlers<T>(
+  onSignal: (signal: string) => void,
+  run: () => Promise<T>,
+): Promise<T> {
+  const onSigint = (): void => onSignal("SIGINT");
+  const onSigterm = (): void => onSignal("SIGTERM");
+  process.on("SIGINT", onSigint);
+  process.on("SIGTERM", onSigterm);
+  try {
+    return await run();
+  } finally {
+    process.off("SIGINT", onSigint);
+    process.off("SIGTERM", onSigterm);
+  }
+}
+
 export async function cmdOnce(
   configPath: string | undefined,
   trigger: PulseTrigger,
@@ -196,9 +257,32 @@ export async function cmdOnce(
 ): Promise<number> {
   const config = loadConfig(configPath);
   const db = openDb(config.dbPath);
+  let pulseId: number | undefined;
+  const deps: RunnerDeps = {
+    ...productionDeps(config),
+    // The runner hands us the row id the moment it claims the run, so a signal
+    // arriving mid-pulse knows which row to close out.
+    onPulseCreated: (id) => {
+      pulseId = id;
+    },
+  };
+  let interrupted = false;
+  const onSignal = (signal: string): void => {
+    if (interrupted) return;
+    interrupted = true;
+    io.err(`Received ${signal} — closing out the in-flight pulse…`);
+    markPulseInterrupted(db, pulseId, signal, io);
+    try {
+      closeDb(db);
+    } catch {
+      /* already closed or gone; nothing useful to do while exiting */
+    }
+    process.exit(signal === "SIGINT" ? 130 : 143);
+  };
+
   try {
     io.out(`Running a ${trigger} pulse against ${config.repo.owner}/${config.repo.name}…`);
-    const result = await runPulse(db, config, trigger, productionDeps(config));
+    const result = await withInterruptHandlers(onSignal, () => runPulse(db, config, trigger, deps));
 
     if (result.status === "running") {
       io.err(`Skipped: pulse #${result.pulseId} is already running (is the daemon up?).`);

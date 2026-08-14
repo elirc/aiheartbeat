@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { closeDb, openDb } from "./connection.js";
 import {
+  claimPulseStart,
   createPulse,
   failStaleRunningPulses,
   finishPulse,
@@ -9,7 +11,17 @@ import {
   listPulses,
   setPulsePrompt,
 } from "./pulses.js";
-import { isoClock, makeTempDb, T0, T1, T2, type TempDbHandle } from "./test-helpers.js";
+import {
+  DB_MODULE_URL,
+  isoClock,
+  makeTempDb,
+  runConcurrentChildren,
+  T0,
+  T1,
+  T2,
+  T3,
+  type TempDbHandle,
+} from "./test-helpers.js";
 
 describe("pulse store", () => {
   let h: TempDbHandle;
@@ -147,6 +159,112 @@ describe("pulse store", () => {
 
     // Nothing left to fail.
     expect(failStaleRunningPulses(h.db, T1, isoClock(T2))).toBe(0);
+  });
+
+  describe("claimPulseStart", () => {
+    it("creates a pulse when nothing is running", () => {
+      const claim = claimPulseStart(h.db, "schedule", { staleBefore: T0 }, isoClock(T1));
+      expect(claim.created).toBe(true);
+      if (!claim.created) throw new Error("unreachable");
+      expect(claim.pulse).toMatchObject({
+        id: 1,
+        trigger: "schedule",
+        status: "running",
+        startedAt: T1,
+      });
+      expect(getRunningPulse(h.db)?.id).toBe(claim.pulse.id);
+    });
+
+    it("refuses to create a second pulse while a fresh one is running", () => {
+      const first = claimPulseStart(h.db, "schedule", { staleBefore: T0 }, isoClock(T1));
+      expect(first.created).toBe(true);
+
+      const second = claimPulseStart(h.db, "manual", { staleBefore: T0 }, isoClock(T2));
+      expect(second.created).toBe(false);
+      if (second.created) throw new Error("unreachable");
+      expect(second.running.id).toBe(1);
+      expect(listPulses(h.db)).toHaveLength(1);
+    });
+
+    it("expires a stale running row inside the claim, then starts a new pulse", () => {
+      // The self-healing case: a pulse orphaned by a hard kill. Before this
+      // ran inside the claim, the row blocked every later pulse until the
+      // daemon happened to restart.
+      const zombie = createPulse(h.db, "manual", isoClock(T0));
+
+      const claim = claimPulseStart(h.db, "schedule", { staleBefore: T1 }, isoClock(T2));
+      expect(claim.created).toBe(true);
+      if (!claim.created) throw new Error("unreachable");
+
+      const recovered = getPulse(h.db, zombie.id);
+      expect(recovered?.status).toBe("error");
+      expect(recovered?.error).toMatch(/stale/i);
+      expect(claim.pulse.id).not.toBe(zombie.id);
+      expect(getRunningPulse(h.db)?.id).toBe(claim.pulse.id);
+    });
+
+    it("interleaved check-then-act on two connections yields exactly one winner", () => {
+      // Reproduces the F2 interleaving: connection A reads "nothing running",
+      // B claims and wins, then A claims. The old code inserted anyway because
+      // its check happened outside the insert; the claim re-checks under the
+      // write lock, so A must lose.
+      const other = openDb(h.dbPath);
+      try {
+        expect(getRunningPulse(other)).toBeUndefined(); // A's stale read
+
+        const b = claimPulseStart(h.db, "schedule", { staleBefore: T0 }, isoClock(T1));
+        expect(b.created).toBe(true);
+
+        const a = claimPulseStart(other, "manual", { staleBefore: T0 }, isoClock(T2));
+        expect(a.created).toBe(false);
+        if (a.created) throw new Error("unreachable");
+        expect(a.running.trigger).toBe("schedule");
+        expect(listPulses(h.db)).toHaveLength(1);
+      } finally {
+        closeDb(other);
+      }
+    });
+
+    it("three real processes claiming at once produce exactly one pulse", async () => {
+      // The guard is cross-process (a daemon cron tick and a `pulse once`, or
+      // two daemons), so this races real processes: the OS picks the
+      // interleaving, and the SQLite write lock has to do the rest.
+      const results = await runConcurrentChildren(
+        [
+          `import { openDb, closeDb, claimPulseStart } from ${JSON.stringify(DB_MODULE_URL)};`,
+          `const db = openDb(dbPath);`,
+          `const claim = claimPulseStart(db, "manual", { staleBefore: "1970-01-01T00:00:00.000Z" });`,
+          `process.stdout.write(JSON.stringify({ index, created: claim.created }));`,
+          `closeDb(db);`,
+        ].join("\n"),
+        3,
+        h.dbPath,
+      );
+
+      const created: boolean[] = [];
+      for (const result of results) {
+        expect(
+          { code: result.code, stderr: result.stderr },
+          `child failed: ${result.stderr}`,
+        ).toMatchObject({ code: 0 });
+        created.push((JSON.parse(result.stdout) as { created: boolean }).created);
+      }
+      expect(created.filter(Boolean)).toHaveLength(1);
+
+      const db2 = h.reopen();
+      expect(listPulses(db2)).toHaveLength(1);
+      expect(getRunningPulse(db2)).toBeDefined();
+    }, 60_000);
+
+    it("rolls nothing back into 'running' when the stale sweep finds nothing", () => {
+      const finished = createPulse(h.db, "startup", isoClock(T0));
+      finishPulse(h.db, finished.id, { status: "success" }, isoClock(T1));
+
+      const claim = claimPulseStart(h.db, "manual", { staleBefore: T3 }, isoClock(T3));
+      expect(claim.created).toBe(true);
+      expect(getPulse(h.db, finished.id)?.status).toBe("success");
+      expect(listPulses(h.db)).toHaveLength(2);
+    });
   });
 
   it("pulses persist across close and reopen (WAL)", () => {

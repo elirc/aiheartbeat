@@ -8,6 +8,8 @@ import {
   commentTicket,
   createPulse,
   createTicket,
+  decideAction,
+  finalizeAction,
   insertAction,
   insertFinding,
   openDb,
@@ -30,15 +32,21 @@ afterEach(() => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-function action(pulseId: number, status: Parameters<typeof insertAction>[1]["status"]) {
-  return insertAction(db, {
-    pulseId,
-    type: "gh.issue.comment",
-    params: { number: 1, body: "hi" },
-    risk: "safe",
-    reason: "because",
-    status,
-  });
+type Status = Parameters<typeof insertAction>[1]["status"];
+
+function action(pulseId: number, status: Status, createdAt?: string) {
+  return insertAction(
+    db,
+    {
+      pulseId,
+      type: "gh.issue.comment",
+      params: { number: 1, body: "hi" },
+      risk: "safe",
+      reason: "because",
+      status,
+    },
+    createdAt === undefined ? undefined : () => createdAt,
+  );
 }
 
 describe("listTicketEventsByPulse", () => {
@@ -131,6 +139,63 @@ describe("recentActionIds", () => {
       failed.id,
       rejected.id,
     ]);
+  });
+
+  const DECIDED_STATUSES: Status[] = [
+    "approved",
+    "executing",
+    "executed",
+    "failed",
+    "rejected",
+    "skipped",
+  ];
+
+  it("surfaces an old action decided just now, ahead of every newer auto-executed one", () => {
+    const pulse = createPulse(db, "schedule");
+    // A risky action proposed long ago, still waiting for a human.
+    const stale = action(pulse.id, "pending_approval", "2026-01-01T00:00:00.000Z");
+
+    // Meanwhile the daemon auto-executes safe actions every pulse — more of
+    // them than the history panel shows.
+    for (let i = 0; i < 30; i++) {
+      const day = String(i + 2).padStart(2, "0");
+      const safe = action(pulse.id, "executing", `2026-02-${day}T00:00:00.000Z`);
+      finalizeAction(db, safe.id, { status: "executed", result: "ok" }, () => `2026-02-${day}T00:00:01.000Z`);
+    }
+
+    // The human finally approves the old one.
+    expect(decideAction(db, stale.id, "approved", () => "2026-03-01T12:00:00.000Z")).toBe(true);
+
+    const ids = recentActionIds(db, DECIDED_STATUSES, 25);
+    expect(ids).toHaveLength(25);
+    // Ordering by creation id would have dropped it off the panel entirely.
+    expect(ids).toContain(stale.id);
+    expect(ids[0]).toBe(stale.id);
+  });
+
+  it("orders auto-executed actions by execution time, not creation order", () => {
+    const pulse = createPulse(db, "schedule");
+    const first = action(pulse.id, "executing", "2026-01-01T00:00:00.000Z");
+    const second = action(pulse.id, "executing", "2026-01-02T00:00:00.000Z");
+    // The second-proposed action finished first (a slow gh call on the first).
+    finalizeAction(db, second.id, { status: "executed" }, () => "2026-01-03T00:00:00.000Z");
+    finalizeAction(db, first.id, { status: "executed" }, () => "2026-01-04T00:00:00.000Z");
+
+    expect(recentActionIds(db, ["executed"], 10)).toEqual([first.id, second.id]);
+  });
+
+  it("falls back to created_at for skipped actions, which are never decided or executed", () => {
+    const pulse = createPulse(db, "schedule");
+    const older = action(pulse.id, "skipped", "2026-01-01T00:00:00.000Z");
+    const newer = action(pulse.id, "skipped", "2026-01-05T00:00:00.000Z");
+    expect(recentActionIds(db, ["skipped"], 10)).toEqual([newer.id, older.id]);
+  });
+
+  it("breaks ties on id so the order is total and stable", () => {
+    const pulse = createPulse(db, "schedule");
+    const a = action(pulse.id, "skipped", "2026-01-01T00:00:00.000Z");
+    const b = action(pulse.id, "skipped", "2026-01-01T00:00:00.000Z");
+    expect(recentActionIds(db, ["skipped"], 10)).toEqual([b.id, a.id]);
   });
 
   it("returns nothing for an empty status list", () => {

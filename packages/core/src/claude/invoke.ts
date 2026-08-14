@@ -24,6 +24,12 @@ export interface InvokeOptions {
   maxTurns: number;
   timeoutMs: number;
   allowedTools: string[];
+  /**
+   * Tools the headless session may never use, whatever allowedTools says —
+   * deny rules beat allow rules in Claude Code. Required so no caller can
+   * silently drop the write-verb deny list.
+   */
+  disallowedTools: string[];
   extraArgs?: string[];
   /** Working directory for the subprocess (the target repo clone). */
   cwd: string;
@@ -63,7 +69,9 @@ export type InvokeResult =
  * of argv — it always travels over stdin.
  */
 export function buildArgv(
-  opts: Pick<InvokeOptions, "model" | "maxTurns" | "allowedTools" | "extraArgs">,
+  opts: Pick<InvokeOptions, "model" | "maxTurns" | "allowedTools" | "extraArgs"> & {
+    disallowedTools?: string[];
+  },
 ): string[] {
   const argv = ["-p", "--output-format", "json", "--max-turns", String(opts.maxTurns)];
   if (opts.model !== undefined && opts.model !== "") {
@@ -71,6 +79,12 @@ export function buildArgv(
   }
   for (const tool of opts.allowedTools) {
     argv.push("--allowedTools", tool);
+  }
+  // Deny rules come after the allow rules and before extraArgs; in Claude Code
+  // a deny rule wins over any allow rule, so this is the last line of defense
+  // against the headless session performing a write with real credentials.
+  for (const tool of opts.disallowedTools ?? []) {
+    argv.push("--disallowedTools", tool);
   }
   if (opts.extraArgs) {
     argv.push(...opts.extraArgs);

@@ -17,6 +17,7 @@ const EXPECTED_EXPORTS = [
   "getRunningPulse",
   "getLastFinishedPulse",
   "failStaleRunningPulses",
+  "claimPulseStart",
   "createTicket",
   "updateTicket",
   "commentTicket",
@@ -113,7 +114,10 @@ describe("@pulse/shared/db barrel", () => {
       expect(dbApi.closeTicket(db, ticket.key, "done", "fixed", pulse.id)?.status).toBe("done");
       expect(dbApi.getTicketByKey(db, ticket.key)?.closedAt).not.toBeNull();
       expect(dbApi.failStaleRunningPulses(db, new Date().toISOString())).toBe(0);
-      expect(dbApi.failStaleExecutingActions(db)).toBe(0);
+      expect(dbApi.failStaleExecutingActions(db, new Date().toISOString())).toBe(0);
+      expect(
+        dbApi.claimPulseStart(db, "schedule", { staleBefore: new Date(0).toISOString() }),
+      ).toMatchObject({ created: true });
     } finally {
       dbApi.closeDb(db);
       fs.rmSync(dir, { recursive: true, force: true });

@@ -2,21 +2,24 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
+  closeDb,
   createPulse,
   createTicket,
   decideAction,
   getAction,
   getPulse,
+  getRunningPulse,
   getTicketByKey,
   listActions,
   listFindings,
   listPulses,
   listTicketEvents,
   listTickets,
+  openDb,
 } from "@pulse/shared/db";
 import { invokeClaude } from "../claude/invoke.js";
 import { runApprovedAction } from "../daemon.js";
-import { SAFE_CAP_NOTE, runPulse, type RunnerDeps } from "./runner.js";
+import { SAFE_CAP_NOTE, STALE_PULSE_GRACE_MS, runPulse, type RunnerDeps } from "./runner.js";
 import {
   MOCK_CLAUDE,
   cleanupWorkspaces,
@@ -321,6 +324,121 @@ describe("runPulse — overlap guard", () => {
     expect(result).toEqual({ pulseId: running.id, status: "running" });
     expect(invoke.prompts).toEqual([]);
     expect(listPulses(ws.db)).toHaveLength(1);
+  });
+
+  it("a stale 'nothing is running' read on another connection cannot start a second pulse", async () => {
+    // The claim decides under the write lock, not from whatever the caller
+    // read earlier: another process reads "nothing running", a pulse starts,
+    // and the late claim must still lose.
+    const ws = makeWorkspace();
+    const other = openDb(ws.config.dbPath);
+    try {
+      expect(getRunningPulse(other)).toBeUndefined(); // stale read
+      const held = createPulse(ws.db, "manual");
+
+      const invoke = fakeInvoke(reportResult({ summary: "should not run" }));
+      const result = await runPulse(other, ws.config, "schedule", {
+        invoke: invoke.invoke,
+        gh: recordingGh().gh,
+      });
+
+      expect(result).toEqual({ pulseId: held.id, status: "running" });
+      expect(invoke.prompts).toEqual([]);
+      expect(listPulses(ws.db)).toHaveLength(1);
+    } finally {
+      closeDb(other);
+    }
+  });
+
+  it("self-heals: an orphaned running row is expired by the claim and the pulse runs", async () => {
+    // F1: a pulse orphaned by a hard kill (or Ctrl+C on `pulse once`) used to
+    // block every later pulse until the daemon happened to restart. The claim
+    // expires it in the same transaction that starts the new pulse.
+    const ws = makeWorkspace();
+    const orphanStart = new Date(
+      Date.now() - (ws.config.claude.timeoutMs + STALE_PULSE_GRACE_MS + 60_000),
+    ).toISOString();
+    const orphan = createPulse(ws.db, "manual", () => orphanStart);
+
+    const result = await runPulse(ws.db, ws.config, "schedule", {
+      invoke: fakeInvoke(reportResult({ summary: "ran anyway" })).invoke,
+      gh: recordingGh().gh,
+    });
+
+    expect(result.status).toBe("success");
+    expect(result.pulseId).not.toBe(orphan.id);
+    const recovered = getPulse(ws.db, orphan.id);
+    expect(recovered?.status).toBe("error");
+    expect(recovered?.error).toMatch(/stale/i);
+    expect(getPulse(ws.db, result.pulseId)?.summary).toBe("ran anyway");
+  });
+
+  it("still respects a running row that is younger than the stale cutoff", async () => {
+    const ws = makeWorkspace();
+    const fresh = createPulse(ws.db, "manual");
+    const invoke = fakeInvoke(reportResult({ summary: "should not run" }));
+
+    const result = await runPulse(ws.db, ws.config, "schedule", {
+      invoke: invoke.invoke,
+      gh: recordingGh().gh,
+    });
+
+    expect(result).toEqual({ pulseId: fresh.id, status: "running" });
+    expect(getPulse(ws.db, fresh.id)?.status).toBe("running");
+    expect(invoke.prompts).toEqual([]);
+  });
+});
+
+describe("runPulse — onPulseCreated hook", () => {
+  it("fires once with the new pulse id, before the model is invoked", async () => {
+    const ws = makeWorkspace();
+    const seen: number[] = [];
+    let promptsAtHookTime = -1;
+    const invoke = fakeInvoke(reportResult({ summary: "hooked" }));
+
+    const result = await runPulse(ws.db, ws.config, "manual", {
+      invoke: invoke.invoke,
+      gh: recordingGh().gh,
+      onPulseCreated: (pulseId) => {
+        seen.push(pulseId);
+        promptsAtHookTime = invoke.prompts.length;
+      },
+    });
+
+    expect(seen).toEqual([result.pulseId]);
+    expect(promptsAtHookTime).toBe(0);
+    expect(getPulse(ws.db, result.pulseId)?.status).toBe("success");
+  });
+
+  it("does not fire when the claim is lost to an already-running pulse", async () => {
+    const ws = makeWorkspace();
+    createPulse(ws.db, "schedule");
+    const seen: number[] = [];
+
+    await runPulse(ws.db, ws.config, "manual", {
+      invoke: fakeInvoke(reportResult({ summary: "should not run" })).invoke,
+      gh: recordingGh().gh,
+      onPulseCreated: (pulseId) => seen.push(pulseId),
+    });
+
+    expect(seen).toEqual([]);
+  });
+
+  it("a throwing hook still closes the pulse row", async () => {
+    const ws = makeWorkspace();
+    const result = await runPulse(ws.db, ws.config, "manual", {
+      invoke: fakeInvoke(reportResult({ summary: "never" })).invoke,
+      gh: recordingGh().gh,
+      onPulseCreated: () => {
+        throw new Error("hook exploded");
+      },
+    });
+
+    expect(result.status).toBe("error");
+    const row = getPulse(ws.db, result.pulseId);
+    expect(row?.status).toBe("error");
+    expect(row?.error).toContain("hook exploded");
+    expect(row?.finishedAt).not.toBeNull();
   });
 });
 

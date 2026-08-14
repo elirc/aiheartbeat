@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { OPEN_TICKET_STATUSES, nowIso, type LoadedConfig, type TicketStatus } from "@pulse/shared";
-import { getLastFinishedPulse, listTickets } from "@pulse/shared/db";
+import { countTickets, getLastFinishedPulse, listTickets } from "@pulse/shared/db";
 import type { PromptInput } from "../prompt/build.js";
 
 // Gathers everything one pulse needs to know before it starts: the agent's
@@ -84,11 +84,20 @@ export function gatherPromptInput(
         })
       : [];
 
+  // The queries above are capped by the prompt limits, so their lengths cannot
+  // reveal a backlog. Count the real totals separately: the prompt needs them
+  // to tell the model how much of its memory is hidden (otherwise it re-files
+  // duplicates of tickets it was never shown).
+  const totalOpenTickets = countTickets(db, [...OPEN_TICKET_STATUSES]);
+  const totalClosedTickets = countTickets(db, [...CLOSED_TICKET_STATUSES]);
+
   const input: PromptInput = {
     repo: { owner: config.repo.owner, name: config.repo.name },
     nowIso: now(),
     openTickets,
     recentlyClosed,
+    totalOpenTickets,
+    totalClosedTickets,
     playbooks: read(config.playbooksPath),
     limits: config.limits,
   };

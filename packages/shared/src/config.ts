@@ -10,6 +10,68 @@ import { z } from "zod";
 /** A command is either "gh" or ["node", "path/to/mock.mjs"] for test doubles. */
 const CommandSchema = z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]);
 
+/**
+ * Tools headless Claude Code may use WITHOUT asking. In `claude -p` there is no
+ * human to answer a permission prompt, so every entry here is auto-approved for
+ * a session that deliberately reads untrusted issue/PR text. Therefore the gh
+ * entries are enumerated read-only subcommands, never the blanket `Bash(gh:*)`
+ * — that would auto-approve `gh issue close`, `gh pr merge`, `gh secret set`,
+ * `gh api -X DELETE`… with the developer's real credentials, bypassing the
+ * safe/risky approval gate that is this product's entire point. Writes happen
+ * only through the orchestrator's own action executor.
+ *
+ * `gh api` is deliberately absent: it writes via `-X/--method/-f`.
+ */
+export const DEFAULT_ALLOWED_TOOLS: readonly string[] = [
+  "Bash(gh issue list:*)",
+  "Bash(gh issue view:*)",
+  "Bash(gh pr list:*)",
+  "Bash(gh pr view:*)",
+  "Bash(gh pr diff:*)",
+  "Bash(gh pr checks:*)",
+  "Bash(gh run list:*)",
+  "Bash(gh run view:*)",
+  "Bash(gh label list:*)",
+  "Bash(gh search:*)",
+  "Bash(gh repo view:*)",
+  "Bash(git log:*)",
+  "Bash(git diff:*)",
+  "Bash(git show:*)",
+  "Read",
+  "Grep",
+  "Glob",
+];
+
+/**
+ * Defense in depth: deny rules beat allow rules in Claude Code, so these
+ * write verbs stay blocked even if someone widens allowedTools in their own
+ * pulse.config.json.
+ */
+export const DEFAULT_DISALLOWED_TOOLS: readonly string[] = [
+  "Bash(gh api:*)",
+  "Bash(gh issue create:*)",
+  "Bash(gh issue close:*)",
+  "Bash(gh issue edit:*)",
+  "Bash(gh issue comment:*)",
+  "Bash(gh issue delete:*)",
+  "Bash(gh pr create:*)",
+  "Bash(gh pr close:*)",
+  "Bash(gh pr edit:*)",
+  "Bash(gh pr merge:*)",
+  "Bash(gh pr comment:*)",
+  "Bash(gh pr review:*)",
+  "Bash(gh release:*)",
+  "Bash(gh secret:*)",
+  "Bash(gh variable:*)",
+  "Bash(gh workflow:*)",
+  "Bash(gh label create:*)",
+  "Bash(gh label edit:*)",
+  "Bash(gh label delete:*)",
+  "Bash(gh repo edit:*)",
+  "Bash(gh repo delete:*)",
+  "Bash(gh gist:*)",
+];
+
 export const ConfigSchema = z.object({
   repo: z.object({
     owner: z.string().min(1),
@@ -40,17 +102,9 @@ export const ConfigSchema = z.object({
         .int()
         .positive()
         .default(15 * 60 * 1000),
-      allowedTools: z
-        .array(z.string())
-        .default([
-          "Bash(gh:*)",
-          "Bash(git log:*)",
-          "Bash(git diff:*)",
-          "Bash(git show:*)",
-          "Read",
-          "Grep",
-          "Glob",
-        ]),
+      allowedTools: z.array(z.string()).default([...DEFAULT_ALLOWED_TOOLS]),
+      /** Deny rules; they beat allow rules in Claude Code. */
+      disallowedTools: z.array(z.string()).default([...DEFAULT_DISALLOWED_TOOLS]),
       extraArgs: z.array(z.string()).default([]),
     })
     .prefault({}),

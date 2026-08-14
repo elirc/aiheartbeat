@@ -14,9 +14,12 @@ export function openDb(dbPath: string): DatabaseSync {
   const parentDir = path.dirname(path.resolve(dbPath));
   fs.mkdirSync(parentDir, { recursive: true });
   const db = new DatabaseSync(dbPath);
+  // busy_timeout FIRST: the one-time journal_mode switch takes an exclusive
+  // lock, and with busy_timeout still 0 a concurrent first open fails outright
+  // with SQLITE_BUSY instead of waiting its turn.
+  db.exec("PRAGMA busy_timeout = 5000;");
   db.exec("PRAGMA journal_mode = WAL;");
   db.exec("PRAGMA foreign_keys = ON;");
-  db.exec("PRAGMA busy_timeout = 5000;");
   migrate(db);
   return db;
 }
@@ -25,17 +28,39 @@ export function closeDb(db: DatabaseSync): void {
   db.close();
 }
 
+export interface MigrateHooks {
+  /**
+   * Test seam: invoked after the unlocked version pre-check and before the
+   * write lock is taken. That gap is exactly where a second process can slip
+   * in and apply the same migration, and it is unreachable from a single
+   * thread otherwise — the test uses this to make that race deterministic.
+   */
+  beforeWriteLock?: (version: number) => void;
+}
+
 /**
  * Run all pending migrations. Each migration runs in its own transaction and
- * records its version in `meta.schema_version`. Safe to call repeatedly.
+ * records its version in `meta.schema_version`. Safe to call repeatedly, and
+ * safe to call from two processes opening the same fresh file at once: the
+ * version is re-checked INSIDE the write transaction, so the process that
+ * loses the race sees the winner's committed version and skips instead of
+ * dying on "table pulses already exists".
  */
-export function migrate(db: DatabaseSync): void {
+export function migrate(db: DatabaseSync, hooks: MigrateHooks = {}): void {
   // The meta table must exist before we can read the schema version.
   db.exec("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);");
   for (const migration of MIGRATIONS) {
+    // Cheap unlocked pre-check: the common case is "nothing to do".
     if (migration.version <= readSchemaVersion(db)) continue;
+    hooks.beforeWriteLock?.(migration.version);
     db.exec("BEGIN IMMEDIATE;");
     try {
+      // Authoritative check, now that we hold the write lock. Another process
+      // may have applied this exact migration while we waited for it.
+      if (migration.version <= readSchemaVersion(db)) {
+        db.exec("COMMIT;");
+        continue;
+      }
       migration.up(db);
       db.prepare(
         "INSERT INTO meta (key, value) VALUES (?, ?) " +

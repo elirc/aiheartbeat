@@ -281,26 +281,40 @@ describe("action store", () => {
   });
 
   describe("failStaleExecutingActions", () => {
-    it("fails only 'executing' rows and reports the count", () => {
-      const executing1 = insert({ status: "executing" });
-      const executing2 = insert({ status: "executing" });
-      const approved = insert({ status: "approved" });
-      const executed = insert({ status: "executed" });
+    it("fails only 'executing' rows older than the cutoff and reports the count", () => {
+      const executing1 = insert({ status: "executing" }, isoClock(T0));
+      const executing2 = insert({ status: "executing" }, isoClock(T0));
+      const approved = insert({ status: "approved" }, isoClock(T0));
+      const executed = insert({ status: "executed" }, isoClock(T0));
 
-      expect(failStaleExecutingActions(h.db, isoClock(T2))).toBe(2);
+      expect(failStaleExecutingActions(h.db, T1, isoClock(T2))).toBe(2);
       for (const id of [executing1.id, executing2.id]) {
         const row = getAction(h.db, id);
         expect(row?.status).toBe("failed");
         expect(row?.executedAt).toBe(T2);
-        expect(row?.error).toMatch(/daemon restarted/i);
+        expect(row?.error).toMatch(/abandoned/i);
       }
       expect(getAction(h.db, approved.id)?.status).toBe("approved");
       expect(getAction(h.db, executed.id)?.status).toBe("executed");
     });
 
+    it("spares a live 'executing' row created after the cutoff", () => {
+      // The exact F3 shape: a concurrent `pulse once` is inside its gh call,
+      // holding an 'executing' row that is only seconds old. A recovery sweep
+      // must not flip it to 'failed' (that both lies about the outcome and
+      // frees the action to be executed a second time).
+      const live = insert({ status: "executing" }, isoClock(T2));
+      const abandoned = insert({ status: "executing" }, isoClock(T0));
+
+      expect(failStaleExecutingActions(h.db, T1, isoClock(T3))).toBe(1);
+      expect(getAction(h.db, live.id)?.status).toBe("executing");
+      expect(getAction(h.db, live.id)?.error).toBeNull();
+      expect(getAction(h.db, abandoned.id)?.status).toBe("failed");
+    });
+
     it("returns 0 when nothing is executing", () => {
       insert({ status: "pending_approval" });
-      expect(failStaleExecutingActions(h.db, isoClock(T2))).toBe(0);
+      expect(failStaleExecutingActions(h.db, T3, isoClock(T2))).toBe(0);
     });
   });
 

@@ -42,6 +42,7 @@ function baseOpts(overrides: Partial<InvokeOptions> = {}): InvokeOptions {
     maxTurns: 5,
     timeoutMs: 30_000,
     allowedTools: [],
+    disallowedTools: [],
     cwd: process.cwd(),
     ...overrides,
   };
@@ -96,6 +97,7 @@ describe("buildArgv", () => {
         maxTurns: 2,
         model: "sonnet",
         allowedTools: ["Read"],
+        disallowedTools: [],
         extraArgs: ["--verbose", "--dangerously-skip-permissions"],
       }),
     ).toEqual([
@@ -111,6 +113,38 @@ describe("buildArgv", () => {
       "--verbose",
       "--dangerously-skip-permissions",
     ]);
+  });
+
+  it("emits one --disallowedTools flag per entry, after the allow rules and before extraArgs", () => {
+    // Deny rules beat allow rules in Claude Code: this is the last line of
+    // defense against the headless session writing with real credentials.
+    expect(
+      buildArgv({
+        maxTurns: 3,
+        allowedTools: ["Bash(gh issue view:*)"],
+        disallowedTools: ["Bash(gh api:*)", "Bash(gh pr merge:*)"],
+        extraArgs: ["--verbose"],
+      }),
+    ).toEqual([
+      "-p",
+      "--output-format",
+      "json",
+      "--max-turns",
+      "3",
+      "--allowedTools",
+      "Bash(gh issue view:*)",
+      "--disallowedTools",
+      "Bash(gh api:*)",
+      "--disallowedTools",
+      "Bash(gh pr merge:*)",
+      "--verbose",
+    ]);
+  });
+
+  it("emits no --disallowedTools flag when the deny list is empty", () => {
+    expect(buildArgv({ maxTurns: 1, allowedTools: [], disallowedTools: [] })).not.toContain(
+      "--disallowedTools",
+    );
   });
 
   it("omits --model when model is undefined or empty", () => {
@@ -377,6 +411,7 @@ describe("invokeClaude with a fake spawner", () => {
       maxTurns: 2,
       timeoutMs: 5_000,
       allowedTools: ["Read"],
+      disallowedTools: [],
       cwd: "C:/some/repo",
       env: { PULSE_FAKE_VAR: "yes" },
       spawnFn,
@@ -403,6 +438,30 @@ describe("invokeClaude with a fake spawner", () => {
     expect(res).toMatchObject({ ok: true, resultText: "hello from fake", numTurns: 7, costUsd: 0.05 });
   });
 
+  it("passes the deny list through to the spawned argv, quoted on the win32 shell path", async () => {
+    const child = new FakeChild();
+    const { spawnFn, calls } = makeFakeSpawn([child]);
+    const promise = invokeClaude("p", {
+      command: ["claude"],
+      maxTurns: 2,
+      timeoutMs: 5_000,
+      allowedTools: ["Bash(gh issue view:*)"],
+      disallowedTools: ["Bash(gh api:*)", "Bash(gh pr merge:*)"],
+      cwd: ".",
+      spawnFn,
+      platform: "win32",
+    });
+    const args = calls[0]!.args;
+    expect(args.filter((a) => a === "--disallowedTools")).toHaveLength(2);
+    expect(args).toContain('"Bash(gh api:*)"');
+    expect(args).toContain('"Bash(gh pr merge:*)"');
+    // deny rules follow the allow rules
+    expect(args.indexOf("--disallowedTools")).toBeGreaterThan(args.indexOf("--allowedTools"));
+    child.stdout.emit("data", SUCCESS_ENVELOPE);
+    child.emit("close", 0, null);
+    await promise;
+  });
+
   it("win32 + non-node command: shell:true and args with spaces/metachars are quoted", async () => {
     const child = new FakeChild();
     const { spawnFn, calls } = makeFakeSpawn([child]);
@@ -411,6 +470,7 @@ describe("invokeClaude with a fake spawner", () => {
       maxTurns: 4,
       timeoutMs: 5_000,
       allowedTools: ["Bash(git log:*)", "Read"],
+      disallowedTools: [],
       cwd: ".",
       spawnFn,
       platform: "win32",
@@ -434,6 +494,7 @@ describe("invokeClaude with a fake spawner", () => {
       maxTurns: 4,
       timeoutMs: 5_000,
       allowedTools: ["Bash(git log:*)"],
+      disallowedTools: [],
       cwd: ".",
       spawnFn,
       platform: "linux",
@@ -462,6 +523,7 @@ describe("invokeClaude with a fake spawner", () => {
       maxTurns: 1,
       timeoutMs: 50,
       allowedTools: [],
+      disallowedTools: [],
       cwd: ".",
       spawnFn,
       platform: "win32",
@@ -490,6 +552,7 @@ describe("invokeClaude with a fake spawner", () => {
       maxTurns: 1,
       timeoutMs: 50,
       allowedTools: [],
+      disallowedTools: [],
       cwd: ".",
       spawnFn,
       platform: "linux",
@@ -510,6 +573,7 @@ describe("invokeClaude with a fake spawner", () => {
       maxTurns: 1,
       timeoutMs: 50,
       allowedTools: [],
+      disallowedTools: [],
       cwd: ".",
       spawnFn,
       platform: "win32",
@@ -534,6 +598,7 @@ describe("invokeClaude with a fake spawner", () => {
       maxTurns: 1,
       timeoutMs: 50,
       allowedTools: [],
+      disallowedTools: [],
       cwd: ".",
       spawnFn,
       platform: "win32",
@@ -553,6 +618,7 @@ describe("invokeClaude with a fake spawner", () => {
       maxTurns: 1,
       timeoutMs: 50,
       allowedTools: [],
+      disallowedTools: [],
       cwd: ".",
       spawnFn,
       platform: "win32",
@@ -576,6 +642,7 @@ describe("invokeClaude with a fake spawner", () => {
       maxTurns: 1,
       timeoutMs: 50,
       allowedTools: [],
+      disallowedTools: [],
       cwd: ".",
       spawnFn,
       platform: "win32",
@@ -596,6 +663,7 @@ describe("invokeClaude with a fake spawner", () => {
       maxTurns: 1,
       timeoutMs: 5_000,
       allowedTools: [],
+      disallowedTools: [],
       cwd: ".",
       spawnFn,
     });
@@ -620,6 +688,7 @@ describe("invokeClaude with a fake spawner", () => {
       maxTurns: 1,
       timeoutMs: 5_000,
       allowedTools: [],
+      disallowedTools: [],
       cwd: ".",
       spawnFn,
     });
@@ -641,6 +710,7 @@ describe("invokeClaude with a fake spawner", () => {
         maxTurns: 1,
         timeoutMs: 5_000,
         allowedTools: [],
+        disallowedTools: [],
         cwd: ".",
         spawnFn,
       });
@@ -661,6 +731,7 @@ describe("invokeClaude with a fake spawner", () => {
       maxTurns: 1,
       timeoutMs: 5_000,
       allowedTools: [],
+      disallowedTools: [],
       cwd: ".",
       spawnFn,
     });
@@ -680,6 +751,7 @@ describe("invokeClaude with a fake spawner", () => {
       maxTurns: 1,
       timeoutMs: 5_000,
       allowedTools: [],
+      disallowedTools: [],
       cwd: ".",
       spawnFn,
     });
@@ -699,6 +771,7 @@ describe("invokeClaude with a fake spawner", () => {
       maxTurns: 1,
       timeoutMs: 5_000,
       allowedTools: [],
+      disallowedTools: [],
       cwd: ".",
       spawnFn,
     });
@@ -718,6 +791,7 @@ describe("invokeClaude with a fake spawner", () => {
       maxTurns: 1,
       timeoutMs: 5_000,
       allowedTools: [],
+      disallowedTools: [],
       cwd: ".",
       spawnFn,
     });
@@ -742,6 +816,7 @@ describe("invokeClaude with a fake spawner", () => {
       maxTurns: 1,
       timeoutMs: 5_000,
       allowedTools: [],
+      disallowedTools: [],
       cwd: ".",
       spawnFn,
     });
@@ -762,6 +837,7 @@ describe("invokeClaude with a fake spawner", () => {
       maxTurns: 1,
       timeoutMs: 5_000,
       allowedTools: [],
+      disallowedTools: [],
       cwd: ".",
       spawnFn,
     });
@@ -781,6 +857,7 @@ describe("invokeClaude with a fake spawner", () => {
       maxTurns: 1,
       timeoutMs: 5_000,
       allowedTools: [],
+      disallowedTools: [],
       cwd: ".",
       spawnFn,
     });
@@ -800,6 +877,7 @@ describe("invokeClaude with a fake spawner", () => {
       maxTurns: 1,
       timeoutMs: 60_000,
       allowedTools: [],
+      disallowedTools: [],
       cwd: ".",
       spawnFn,
       nowMs,
@@ -820,6 +898,7 @@ describe("invokeClaude with a fake spawner", () => {
       maxTurns: 1,
       timeoutMs: 5_000,
       allowedTools: [],
+      disallowedTools: [],
       cwd: ".",
       spawnFn,
     });

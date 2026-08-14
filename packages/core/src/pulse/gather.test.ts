@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { closeTicket, createPulse, createTicket, finishPulse } from "@pulse/shared/db";
+import { buildPulsePrompt } from "../prompt/build.js";
 import { gatherPromptInput, readPlaybooks } from "./gather.js";
 import { cleanupWorkspaces, makeWorkspace } from "./test-helpers.js";
 
@@ -100,6 +101,73 @@ describe("gatherPromptInput", () => {
     const t = createTicket(ws.db, { title: "closed" });
     closeTicket(ws.db, t.key, "done");
     expect(gatherPromptInput(ws.db, ws.config).recentlyClosed).toEqual([]);
+  });
+
+  it("reports the TRUE ticket totals, not the capped query lengths", () => {
+    const ws = makeWorkspace({
+      config: { limits: { maxOpenTicketsInPrompt: 2, maxClosedTicketsInPrompt: 1 } },
+    });
+    for (let i = 0; i < 5; i++) createTicket(ws.db, { title: `open ${i}` });
+    for (let i = 0; i < 3; i++) {
+      const t = createTicket(ws.db, { title: `closed ${i}` });
+      closeTicket(ws.db, t.key, "done");
+    }
+    const input = gatherPromptInput(ws.db, ws.config);
+    expect(input.openTickets).toHaveLength(2);
+    expect(input.recentlyClosed).toHaveLength(1);
+    expect(input.totalOpenTickets).toBe(5);
+    expect(input.totalClosedTickets).toBe(3);
+  });
+
+  it("counts closed tickets even when the closed query is skipped (limit 0)", () => {
+    const ws = makeWorkspace({ config: { limits: { maxClosedTicketsInPrompt: 0 } } });
+    for (let i = 0; i < 4; i++) {
+      const t = createTicket(ws.db, { title: `closed ${i}` });
+      closeTicket(ws.db, t.key, i % 2 === 0 ? "done" : "wont_do");
+    }
+    const input = gatherPromptInput(ws.db, ws.config);
+    expect(input.recentlyClosed).toEqual([]);
+    expect(input.totalClosedTickets).toBe(4);
+  });
+
+  it("reports zero totals on an empty store", () => {
+    const ws = makeWorkspace();
+    const input = gatherPromptInput(ws.db, ws.config);
+    expect(input.totalOpenTickets).toBe(0);
+    expect(input.totalClosedTickets).toBe(0);
+  });
+
+  it("gather -> buildPulsePrompt renders the true hidden counts (45 open, cap 30)", () => {
+    const ws = makeWorkspace({
+      config: { limits: { maxOpenTicketsInPrompt: 30, maxClosedTicketsInPrompt: 2 } },
+    });
+    for (let i = 0; i < 45; i++) createTicket(ws.db, { title: `open ${i}` });
+    for (let i = 0; i < 5; i++) {
+      const t = createTicket(ws.db, { title: `closed ${i}` });
+      closeTicket(ws.db, t.key, "done");
+    }
+    const prompt = buildPulsePrompt(gatherPromptInput(ws.db, ws.config));
+    expect(prompt).toContain("(15 more open tickets not shown)");
+    expect(prompt).toContain("(3 more closed tickets not shown)");
+  });
+
+  it("gather -> buildPulsePrompt reports hidden closed tickets when the closed cap is 0", () => {
+    const ws = makeWorkspace({ config: { limits: { maxClosedTicketsInPrompt: 0 } } });
+    for (let i = 0; i < 2; i++) {
+      const t = createTicket(ws.db, { title: `closed ${i}` });
+      closeTicket(ws.db, t.key, "done");
+    }
+    const prompt = buildPulsePrompt(gatherPromptInput(ws.db, ws.config));
+    expect(prompt).toContain("(2 more closed tickets not shown)");
+  });
+
+  it("gather -> buildPulsePrompt emits no not-shown line when everything fits", () => {
+    const ws = makeWorkspace();
+    createTicket(ws.db, { title: "only open" });
+    const closed = createTicket(ws.db, { title: "only closed" });
+    closeTicket(ws.db, closed.key, "done");
+    const prompt = buildPulsePrompt(gatherPromptInput(ws.db, ws.config));
+    expect(prompt).not.toContain("not shown");
   });
 
   it("surfaces the last finished pulse's summary", () => {

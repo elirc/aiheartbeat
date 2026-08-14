@@ -11,6 +11,7 @@ export {
   getRunningPulse,
   getLastFinishedPulse,
   failStaleRunningPulses,
+  claimPulseStart,
 } from "./pulses.js";
 export {
   createTicket,

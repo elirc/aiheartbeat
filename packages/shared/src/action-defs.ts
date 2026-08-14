@@ -14,8 +14,15 @@ export interface ActionDef {
   params: z.ZodTypeAny;
 }
 
+// Body cap. Windows CreateProcess limits an entire command line to 32767
+// characters, and bodies travel to `gh` as an argv entry (`--body <text>`), so
+// anything larger could never be spawned on this platform. 25k leaves headroom
+// for the rest of the argv (exe path, -R owner/name, flags). Oversized model
+// output is recorded as a validation-skipped action instead of failing at spawn.
+export const MAX_BODY_CHARS = 25_000;
+
 const issueNumber = z.number().int().positive();
-const commentBody = z.string().min(1).max(60_000);
+const commentBody = z.string().min(1).max(MAX_BODY_CHARS);
 const label = z.string().min(1).max(50);
 
 export const ACTION_DEFS: readonly ActionDef[] = [
@@ -47,7 +54,7 @@ export const ACTION_DEFS: readonly ActionDef[] = [
     description: "Open a new GitHub issue in the target repo.",
     params: z.object({
       title: z.string().min(1).max(250),
-      body: z.string().max(60_000).default(""),
+      body: z.string().max(MAX_BODY_CHARS).default(""),
       labels: z.array(label).max(10).default([]),
     }),
   },
