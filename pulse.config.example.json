@@ -1,0 +1,28 @@
+{
+  "repo": {
+    "owner": "elirc",
+    "name": "your-repo",
+    "path": "../your-repo-clone"
+  },
+  "schedule": {
+    "cron": "0 * * * *",
+    "runOnStart": false,
+    "catchUp": true
+  },
+  "claude": {
+    "command": "claude",
+    "maxTurns": 40,
+    "timeoutMs": 900000
+  },
+  "gh": {
+    "command": "gh"
+  },
+  "limits": {
+    "maxOpenTicketsInPrompt": 30,
+    "maxSafeActionsPerPulse": 10
+  },
+  "db": {
+    "path": "pulse.db"
+  },
+  "playbooksDir": "playbooks"
+}

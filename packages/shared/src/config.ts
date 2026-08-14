@@ -1,0 +1,150 @@
+import fs from "node:fs";
+import path from "node:path";
+import { z } from "zod";
+
+// pulse.config.json — loaded by both the daemon and the dashboard.
+// Resolution order: explicit path arg > PULSE_CONFIG env var > upward search
+// from cwd for pulse.config.json. Relative paths inside the config resolve
+// against the config file's directory.
+
+/** A command is either "gh" or ["node", "path/to/mock.mjs"] for test doubles. */
+const CommandSchema = z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]);
+
+export const ConfigSchema = z.object({
+  repo: z.object({
+    owner: z.string().min(1),
+    name: z.string().min(1),
+    /** Local clone of the target repo; used as cwd for the claude subprocess. */
+    path: z.string().min(1),
+  }),
+  schedule: z
+    .object({
+      cron: z.string().default("0 * * * *"),
+      runOnStart: z.boolean().default(false),
+      /** On daemon start, run a catch-up pulse if the last one is older than catchUpAfterMs. */
+      catchUp: z.boolean().default(true),
+      catchUpAfterMs: z
+        .number()
+        .int()
+        .positive()
+        .default(65 * 60 * 1000),
+    })
+    .default({}),
+  claude: z
+    .object({
+      command: CommandSchema.default("claude"),
+      model: z.string().optional(),
+      maxTurns: z.number().int().positive().default(40),
+      timeoutMs: z
+        .number()
+        .int()
+        .positive()
+        .default(15 * 60 * 1000),
+      allowedTools: z
+        .array(z.string())
+        .default([
+          "Bash(gh:*)",
+          "Bash(git log:*)",
+          "Bash(git diff:*)",
+          "Bash(git show:*)",
+          "Read",
+          "Grep",
+          "Glob",
+        ]),
+      extraArgs: z.array(z.string()).default([]),
+    })
+    .default({}),
+  gh: z
+    .object({
+      command: CommandSchema.default("gh"),
+    })
+    .default({}),
+  limits: z
+    .object({
+      maxOpenTicketsInPrompt: z.number().int().positive().default(30),
+      maxClosedTicketsInPrompt: z.number().int().nonnegative().default(10),
+      maxTicketBodyChars: z.number().int().positive().default(500),
+      maxPlaybookChars: z.number().int().positive().default(24_000),
+      maxSafeActionsPerPulse: z.number().int().nonnegative().default(10),
+    })
+    .default({}),
+  db: z
+    .object({
+      path: z.string().default("pulse.db"),
+    })
+    .default({}),
+  playbooksDir: z.string().default("playbooks"),
+});
+
+export type PulseConfig = z.infer<typeof ConfigSchema>;
+
+export interface LoadedConfig extends PulseConfig {
+  configPath: string;
+  configDir: string;
+  /** Absolute path to the SQLite database. */
+  dbPath: string;
+  /** Absolute path to the playbooks directory. */
+  playbooksPath: string;
+  /** Absolute path to the target repo's local clone. */
+  repoPath: string;
+  /** claude/gh commands normalized to [command, ...leadingArgs]. */
+  claudeCommand: string[];
+  ghCommand: string[];
+}
+
+export const CONFIG_FILENAME = "pulse.config.json";
+
+export function findConfigPath(startDir: string): string | undefined {
+  let dir = path.resolve(startDir);
+  for (;;) {
+    const candidate = path.join(dir, CONFIG_FILENAME);
+    if (fs.existsSync(candidate)) return candidate;
+    const parent = path.dirname(dir);
+    if (parent === dir) return undefined;
+    dir = parent;
+  }
+}
+
+function normalizeCommand(cmd: string | string[]): string[] {
+  return Array.isArray(cmd) ? [...cmd] : [cmd];
+}
+
+export function parseConfig(json: unknown, configPath: string): LoadedConfig {
+  const parsed = ConfigSchema.parse(json);
+  const configDir = path.dirname(path.resolve(configPath));
+  return {
+    ...parsed,
+    configPath: path.resolve(configPath),
+    configDir,
+    dbPath: path.resolve(configDir, parsed.db.path),
+    playbooksPath: path.resolve(configDir, parsed.playbooksDir),
+    repoPath: path.resolve(configDir, parsed.repo.path),
+    claudeCommand: normalizeCommand(parsed.claude.command),
+    ghCommand: normalizeCommand(parsed.gh.command),
+  };
+}
+
+export function loadConfig(explicitPath?: string): LoadedConfig {
+  const fromEnv = process.env.PULSE_CONFIG;
+  const configPath =
+    explicitPath ?? (fromEnv && fromEnv.length > 0 ? fromEnv : findConfigPath(process.cwd()));
+  if (!configPath) {
+    throw new Error(
+      `No ${CONFIG_FILENAME} found (searched upward from ${process.cwd()}). ` +
+        `Run "npm run pulse:init" or set PULSE_CONFIG.`,
+    );
+  }
+  let raw: string;
+  try {
+    raw = fs.readFileSync(configPath, "utf8");
+  } catch (err) {
+    throw new Error(`Cannot read config at ${configPath}: ${(err as Error).message}`);
+  }
+  let json: unknown;
+  try {
+    json = JSON.parse(raw);
+  } catch (err) {
+    throw new Error(`Invalid JSON in ${configPath}: ${(err as Error).message}`);
+  }
+  return parseConfig(json, configPath);
+}

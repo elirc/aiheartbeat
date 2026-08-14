@@ -1,0 +1,22 @@
+{
+  "name": "@pulse/core",
+  "version": "0.1.0",
+  "type": "module",
+  "dependencies": {
+    "@pulse/shared": "*",
+    "node-cron": "^3.0.3",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node-cron": "^3.0.11",
+    "tsx": "^4.19.0"
+  },
+  "scripts": {
+    "start": "tsx src/cli.ts start",
+    "once": "tsx src/cli.ts once",
+    "init": "tsx src/cli.ts init",
+    "status": "tsx src/cli.ts status",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  }
+}

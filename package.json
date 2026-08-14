@@ -1,0 +1,25 @@
+{
+  "name": "pulse-orchestrator",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "npm run test -ws --if-present",
+    "typecheck": "npm run typecheck -ws --if-present",
+    "daemon": "npm run -w @pulse/core start",
+    "pulse:once": "npm run -w @pulse/core once",
+    "pulse:init": "npm run -w @pulse/core init",
+    "pulse:status": "npm run -w @pulse/core status",
+    "dashboard": "npm run -w @pulse/dashboard dev",
+    "dashboard:build": "npm run -w @pulse/dashboard build",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.7.0",
+    "vitest": "^4.0.0"
+  }
+}
