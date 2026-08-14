@@ -1,8 +1,8 @@
-import fs from "node:fs";
+﻿import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 
-// pulse.config.json — loaded by both the daemon and the dashboard.
+// pulse.config.json -- loaded by both the daemon and the dashboard.
 // Resolution order: explicit path arg > PULSE_CONFIG env var > upward search
 // from cwd for pulse.config.json. Relative paths inside the config resolve
 // against the config file's directory.
@@ -29,7 +29,7 @@ export const ConfigSchema = z.object({
         .positive()
         .default(65 * 60 * 1000),
     })
-    .default({}),
+    .prefault({}),
   claude: z
     .object({
       command: CommandSchema.default("claude"),
@@ -53,12 +53,12 @@ export const ConfigSchema = z.object({
         ]),
       extraArgs: z.array(z.string()).default([]),
     })
-    .default({}),
+    .prefault({}),
   gh: z
     .object({
       command: CommandSchema.default("gh"),
     })
-    .default({}),
+    .prefault({}),
   limits: z
     .object({
       maxOpenTicketsInPrompt: z.number().int().positive().default(30),
@@ -67,12 +67,12 @@ export const ConfigSchema = z.object({
       maxPlaybookChars: z.number().int().positive().default(24_000),
       maxSafeActionsPerPulse: z.number().int().nonnegative().default(10),
     })
-    .default({}),
+    .prefault({}),
   db: z
     .object({
       path: z.string().default("pulse.db"),
     })
-    .default({}),
+    .prefault({}),
   playbooksDir: z.string().default("playbooks"),
 });
 

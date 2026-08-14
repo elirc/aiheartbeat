@@ -16,9 +16,10 @@
     "tailwindcss": "^4.0.0"
   },
   "scripts": {
-    "dev": "next dev -p 4700",
-    "build": "next build",
+    "dev": "next dev --webpack -p 4700",
+    "build": "next build --webpack",
     "start": "next start -p 4700",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit"
   }
 }
