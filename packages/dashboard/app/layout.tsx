@@ -8,10 +8,12 @@ import { getPulseContext } from "@/lib/data";
 import { computeDaemonStatus, type DaemonState } from "@/lib/status";
 import { formatAbsolute, formatRelative } from "@/lib/format";
 import "./globals.css";
+import "./workspace.css";
+import { Icon } from "@/components/workspace-icons";
 
 export const metadata: Metadata = {
   title: "Pulse",
-  description: "Local loop orchestrator with ticket memory",
+  description: "Your personal workspace for projects, job applications, and daily progress",
 };
 
 // The sidebar reads live counts, so nothing in this tree may be prerendered.
@@ -78,7 +80,7 @@ function DaemonBadge({ state, heartbeatAt }: { state: DaemonState; heartbeatAt: 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const shell = readShell();
   const items: NavItem[] = [
-    { href: "/", label: "Overview" },
+    { href: "/automation", label: "Overview" },
     { href: "/pulses", label: "Pulses" },
     { href: "/tickets", label: "Tickets", badge: shell.openTickets },
     { href: "/approvals", label: "Approvals", badge: shell.pendingApprovals },
@@ -88,28 +90,25 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body className="min-h-screen bg-zinc-950 text-zinc-100 antialiased">
-        <div className="mx-auto flex min-h-screen w-full max-w-7xl flex-col md:flex-row">
-          <aside className="shrink-0 border-b border-zinc-800 md:w-60 md:border-r md:border-b-0">
-            <div className="flex flex-col gap-4 p-4 md:sticky md:top-0 md:h-screen">
-              <Link href="/" className="flex items-center gap-2">
-                <span
-                  aria-hidden="true"
-                  className="inline-block h-2.5 w-2.5 rounded-full bg-sky-400 shadow-[0_0_12px_2px_rgba(56,189,248,0.6)]"
-                />
-                <span className="text-lg font-semibold tracking-tight text-zinc-50">Pulse</span>
+        <div className="app-shell">
+          <aside className="app-sidebar">
+            <div className="app-sidebar-inner">
+              <Link href="/" className="app-brand">
+                <span className="app-logo"><Icon name="pulse" size={25} /></span>
+                <span>pulse<span className="app-brand-dot">.</span></span>
               </Link>
-
-              <p
-                className="truncate font-mono text-xs text-zinc-500"
-                title={shell.repoLabel ?? "no repo configured"}
-              >
-                {shell.repoLabel ?? "no repo configured"}
-              </p>
-
-              <NavLinks items={items} />
-
-              <div className="mt-auto space-y-2 pt-4">
-                <DaemonBadge state={shell.daemonState} heartbeatAt={shell.heartbeatAt} />
+              <div className="app-workspace-name"><span className="app-personal-avatar">P</span><span>Personal workspace<small>Build a little. Grow a little.</small></span></div>
+              <p className="app-nav-label">WORKSPACE</p>
+              <NavLinks items={[
+                { href: "/", label: "Today", icon: "sun" },
+                { href: "/projects", label: "Projects", icon: "projects" },
+                { href: "/applications", label: "Job applications", icon: "briefcase" },
+                { href: "/tasks", label: "All tasks", icon: "check" },
+              ]} />
+              <div className="app-automation-nav"><p className="app-nav-label">AUTOMATION</p><NavLinks items={items} /></div>
+              <div className="app-sidebar-bottom">
+                <div className="app-sidebar-note"><Icon name="sun" size={23} /><p>Make something<br />you’re proud of.</p><span>One small step at a time.</span></div>
+                {shell.configured && <><p className="truncate font-mono text-xs text-zinc-500" title={shell.repoLabel ?? undefined}>{shell.repoLabel}</p><DaemonBadge state={shell.daemonState} heartbeatAt={shell.heartbeatAt} /></>}
                 {shell.pendingApprovals > 0 ? (
                   <Link href="/approvals" className="block">
                     <Chip tone="amber">
@@ -117,14 +116,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                     </Chip>
                   </Link>
                 ) : null}
-                {shell.configured ? null : (
-                  <p className="text-xs text-zinc-600">Not configured yet</p>
-                )}
+                <div className="app-profile"><span>P</span><div>Personal account<small>Local workspace</small></div></div>
               </div>
             </div>
           </aside>
 
-          <main className="min-w-0 flex-1 px-4 py-6 md:px-8">{children}</main>
+          <main className="app-main min-w-0 flex-1 px-4 py-6 md:px-8">{children}</main>
         </div>
       </body>
     </html>

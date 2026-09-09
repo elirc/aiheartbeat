@@ -14,9 +14,8 @@ export default function ErrorBoundary({
     <div className="mx-auto max-w-xl rounded-xl border border-red-900/60 bg-red-950/20 p-6">
       <h1 className="text-lg font-semibold text-red-200">Something broke while rendering</h1>
       <p className="mt-2 text-sm text-zinc-300">
-        The dashboard only reads SQLite and writes through the store API, so this is usually a
-        locked or missing database file. Check that the daemon and dashboard share the same
-        pulse.db.
+        This page could not be loaded. Try again; if the problem continues, check the
+        local app logs for details.
       </p>
       <pre className="mt-4 max-h-56 overflow-auto rounded-lg border border-red-900/50 bg-zinc-950 p-3 font-mono text-xs whitespace-pre-wrap text-red-200">
         {error.message}

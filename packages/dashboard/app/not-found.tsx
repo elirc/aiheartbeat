@@ -10,7 +10,7 @@ export default function NotFound() {
       </p>
       <div className="mt-5 flex flex-wrap justify-center gap-3 text-sm">
         <Link href="/" className="text-sky-400 hover:text-sky-300">
-          Overview
+          Today
         </Link>
         <Link href="/pulses" className="text-sky-400 hover:text-sky-300">
           Pulses

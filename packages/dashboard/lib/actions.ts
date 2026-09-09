@@ -46,18 +46,18 @@ function requireContext(fallback: string): PulseContext {
 
 /** Queue a manual pulse. The daemon consumes the request on its next poll. */
 export async function requestPulseNow(): Promise<void> {
-  const { db } = requireContext("/");
+  const { db } = requireContext("/automation");
 
   let alreadyPending: boolean;
   try {
     alreadyPending = hasPendingPulseRequest(db);
     if (!alreadyPending) requestPulse(db);
   } catch {
-    redirect("/?notice=db-error");
+    redirect("/automation?notice=db-error");
   }
 
-  revalidatePath("/");
-  redirect(alreadyPending ? "/?notice=pulse-already-pending" : "/?notice=pulse-requested");
+  revalidatePath("/automation");
+  redirect(alreadyPending ? "/automation?notice=pulse-already-pending" : "/automation?notice=pulse-requested");
 }
 
 async function decide(formData: FormData, decision: "approved" | "rejected"): Promise<void> {

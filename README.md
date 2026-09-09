@@ -1,4 +1,33 @@
-# Pulse — local loop orchestrator with ticket memory
+# Pulse — personal workspace and local automation
+
+## Personal workspace
+
+Run `npm run dashboard` and open **http://localhost:4700** to track your work.
+The personal workspace works immediately without a Pulse config, GitHub connection,
+or running daemon.
+
+- **Today** brings together today's tasks, overdue work, active projects, and due job follow-ups.
+- **Projects** keeps multiple ideas and builds organized by status, target date, and project link.
+  Progress is the percentage of linked tasks that are complete. Use **View tasks** to add
+  or manage work for a particular project.
+- **Job applications** tracks companies, roles, listing links, application dates, notes,
+  and stages from Saved through Interview and Offer. Set a follow-up date to surface
+  the application on Today; clear or reschedule it after following up. Rejected and
+  withdrawn applications stay in your history and no longer produce reminders.
+- **All tasks** supports priorities, project links, notes, completion, and due dates.
+  Undated tasks live in Inbox. Dates use the browser's local calendar, and unfinished
+  overdue work stays visible until completed or rescheduled.
+
+Create, edit, search, filter, or delete items directly in the dashboard. Deleting a
+project keeps its tasks as personal tasks. Export workspace downloads a JSON snapshot.
+Personal data is stored in `workspace.db` at the repository root and survives app
+restarts. Set `PULSE_WORKSPACE_DB` to use a different database path. This is a local,
+single-user workspace; it does not provide account login or cloud synchronization.
+
+The original repository monitoring dashboard is under **Automation → Overview**
+(`/automation`). The setup and architecture below describe that optional automation
+engine; its existing database and workflows are unchanged.
+
 
 Pulse is a locally-run agentic loop. A small Node daemon wakes up once an hour (a
 **pulse**), shells out to **Claude Code in headless mode** (`claude -p`) using your
