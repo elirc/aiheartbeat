@@ -34,6 +34,9 @@ export const DEFAULT_ALLOWED_TOOLS: readonly string[] = [
   "Bash(gh label list:*)",
   "Bash(gh search:*)",
   "Bash(gh repo view:*)",
+  // Lets the agent immediately ack a PR it just reviewed instead of queueing
+  // a gh.pr.comment action and waiting a poll cycle for the daemon to send it.
+  "Bash(gh pr comment:*)",
   "Bash(git log:*)",
   "Bash(git diff:*)",
   "Bash(git show:*)",
@@ -58,7 +61,6 @@ export const DEFAULT_DISALLOWED_TOOLS: readonly string[] = [
   "Bash(gh pr close:*)",
   "Bash(gh pr edit:*)",
   "Bash(gh pr merge:*)",
-  "Bash(gh pr comment:*)",
   "Bash(gh pr review:*)",
   "Bash(gh release:*)",
   "Bash(gh secret:*)",
