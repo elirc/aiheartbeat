@@ -289,9 +289,11 @@ export function invokeClaude(prompt: string, opts: InvokeOptions): Promise<Invok
     };
 
     timer = setTimeout(() => {
-      killTree(child);
       // Release our ends of the stdio pipes and drop the process handle so a
       // stubborn child can never keep the event loop (or a test run) alive.
+      // (child.kill() is invoked by the runtime's own subprocess GC once we
+      // drop the last reference below, so an explicit killTree() call here
+      // was redundant with the unref() a few lines down.)
       try {
         child.stdout?.destroy();
       } catch {
