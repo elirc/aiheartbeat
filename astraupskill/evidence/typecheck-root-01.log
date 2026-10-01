@@ -1,0 +1,16 @@
+
+> pulse-orchestrator@0.1.0 typecheck
+> npm run typecheck -ws --if-present
+
+
+> @pulse/core@0.1.0 typecheck
+> tsc --noEmit
+
+
+> @pulse/dashboard@0.1.0 typecheck
+> tsc --noEmit
+
+
+> @pulse/shared@0.1.0 typecheck
+> tsc --noEmit
+

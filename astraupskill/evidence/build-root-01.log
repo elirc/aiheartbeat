@@ -1,0 +1,55 @@
+
+> pulse-orchestrator@0.1.0 dashboard:build
+> npm run -w @pulse/dashboard build
+
+
+> @pulse/dashboard@0.1.0 build
+> next build --webpack
+
+▲ Next.js 16.3.1 (webpack)
+✓ Running next.config.ts took 607ms
+- Experiments (use with caution):
+  · extensionAlias
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 97s
+  Running TypeScript ...
+  Finished TypeScript in 26.7s ...
+  Collecting page data using 7 workers ...
+(node:18628) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24672) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25164) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26440) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32456) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20000) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2060) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  Generating static pages using 7 workers (0/1) ...
+✓ Generating static pages using 7 workers (1/1) in 8.4s
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /api/workspace
+├ ƒ /applications
+├ ƒ /approvals
+├ ƒ /automation
+├ ƒ /playbooks
+├ ƒ /projects
+├ ƒ /pulses
+├ ƒ /pulses/[id]
+├ ƒ /tasks
+├ ƒ /tickets
+└ ƒ /tickets/[id]
+
+
+ƒ  (Dynamic)  server-rendered on demand
+

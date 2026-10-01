@@ -417,3 +417,7 @@ are injectable throughout. No test ever needs the real `claude` or `gh`.
 Single repo, single user, local only. No multi-repo, no auth/multi-user, no cloud
 deployment, no email/notifications, no vector search. The loop is deliberately simple:
 one hourly pulse, one SQLite file, one dashboard on localhost.
+
+## CRUD learning course
+
+Start with the [personal workspace upskilling course](astraupskill/README.md) for the actual HTTP-to-SQLite path, boundary checks, tests, exercises and worked solutions.

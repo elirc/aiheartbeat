@@ -1,0 +1,1198 @@
+0 verbose cli C:\Program Files\nodejs\node.exe C:\Program Files\nodejs\node_modules\npm\bin\npm-cli.js
+1 info using npm@10.9.2
+2 info using node@v22.16.0
+3 silly config load:file:C:\Program Files\nodejs\node_modules\npm\npmrc
+4 silly config load:file:C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\.npmrc
+5 silly config load:file:C:\Users\Owner\.npmrc
+6 silly config load:file:C:\Users\Owner\AppData\Roaming\npm\etc\npmrc
+7 verbose title npm ci
+8 verbose argv "ci" "--no-audit" "--no-fund" "--prefer-offline" "--cache" "C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\npm-cache"
+9 verbose logfile logs-max:10 dir:C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\npm-cache\_logs\2026-09-12T18_22_48_316Z-
+10 verbose logfile C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\npm-cache\_logs\2026-09-12T18_22_48_316Z-debug-0.log
+11 silly logfile start cleaning logs, removing 1 files
+12 silly packumentCache heap:4345298944 maxSize:1086324736 maxEntrySize:543162368
+13 silly logfile done cleaning log files
+14 silly idealTree buildDeps
+15 silly reify moves {}
+16 warn reify invalid or damaged lockfile detected
+16 warn reify please re-try this operation once it completes
+16 warn reify so that the damage can be corrected, or perform
+16 warn reify a fresh install with no lockfile if the problem persists.
+17 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@tailwindcss\oxide-win32-arm64-msvc
+18 silly reify mark deleted [
+18 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@tailwindcss\\oxide-win32-arm64-msvc'
+18 silly reify ]
+19 warn reify invalid or damaged lockfile detected
+19 warn reify please re-try this operation once it completes
+19 warn reify so that the damage can be corrected, or perform
+19 warn reify a fresh install with no lockfile if the problem persists.
+20 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@tailwindcss\oxide-wasm32-wasi
+21 silly reify mark deleted [
+21 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@tailwindcss\\oxide-wasm32-wasi'
+21 silly reify ]
+22 warn reify invalid or damaged lockfile detected
+22 warn reify please re-try this operation once it completes
+22 warn reify so that the damage can be corrected, or perform
+22 warn reify a fresh install with no lockfile if the problem persists.
+23 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@tailwindcss\oxide-linux-x64-musl
+24 silly reify mark deleted [
+24 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@tailwindcss\\oxide-linux-x64-musl'
+24 silly reify ]
+25 warn reify invalid or damaged lockfile detected
+25 warn reify please re-try this operation once it completes
+25 warn reify so that the damage can be corrected, or perform
+25 warn reify a fresh install with no lockfile if the problem persists.
+26 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@tailwindcss\oxide-linux-x64-gnu
+27 silly reify mark deleted [
+27 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@tailwindcss\\oxide-linux-x64-gnu'
+27 silly reify ]
+28 warn reify invalid or damaged lockfile detected
+28 warn reify please re-try this operation once it completes
+28 warn reify so that the damage can be corrected, or perform
+28 warn reify a fresh install with no lockfile if the problem persists.
+29 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@tailwindcss\oxide-linux-arm64-musl
+30 silly reify mark deleted [
+30 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@tailwindcss\\oxide-linux-arm64-musl'
+30 silly reify ]
+31 warn reify invalid or damaged lockfile detected
+31 warn reify please re-try this operation once it completes
+31 warn reify so that the damage can be corrected, or perform
+31 warn reify a fresh install with no lockfile if the problem persists.
+32 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@tailwindcss\oxide-linux-arm64-gnu
+33 silly reify mark deleted [
+33 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@tailwindcss\\oxide-linux-arm64-gnu'
+33 silly reify ]
+34 warn reify invalid or damaged lockfile detected
+34 warn reify please re-try this operation once it completes
+34 warn reify so that the damage can be corrected, or perform
+34 warn reify a fresh install with no lockfile if the problem persists.
+35 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@tailwindcss\oxide-linux-arm-gnueabihf
+36 silly reify mark deleted [
+36 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@tailwindcss\\oxide-linux-arm-gnueabihf'
+36 silly reify ]
+37 warn reify invalid or damaged lockfile detected
+37 warn reify please re-try this operation once it completes
+37 warn reify so that the damage can be corrected, or perform
+37 warn reify a fresh install with no lockfile if the problem persists.
+38 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@tailwindcss\oxide-freebsd-x64
+39 silly reify mark deleted [
+39 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@tailwindcss\\oxide-freebsd-x64'
+39 silly reify ]
+40 warn reify invalid or damaged lockfile detected
+40 warn reify please re-try this operation once it completes
+40 warn reify so that the damage can be corrected, or perform
+40 warn reify a fresh install with no lockfile if the problem persists.
+41 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@tailwindcss\oxide-darwin-x64
+42 silly reify mark deleted [
+42 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@tailwindcss\\oxide-darwin-x64'
+42 silly reify ]
+43 warn reify invalid or damaged lockfile detected
+43 warn reify please re-try this operation once it completes
+43 warn reify so that the damage can be corrected, or perform
+43 warn reify a fresh install with no lockfile if the problem persists.
+44 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@tailwindcss\oxide-darwin-arm64
+45 silly reify mark deleted [
+45 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@tailwindcss\\oxide-darwin-arm64'
+45 silly reify ]
+46 warn reify invalid or damaged lockfile detected
+46 warn reify please re-try this operation once it completes
+46 warn reify so that the damage can be corrected, or perform
+46 warn reify a fresh install with no lockfile if the problem persists.
+47 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@tailwindcss\oxide-android-arm64
+48 silly reify mark deleted [
+48 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@tailwindcss\\oxide-android-arm64'
+48 silly reify ]
+49 warn reify invalid or damaged lockfile detected
+49 warn reify please re-try this operation once it completes
+49 warn reify so that the damage can be corrected, or perform
+49 warn reify a fresh install with no lockfile if the problem persists.
+50 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@next\swc-win32-arm64-msvc
+51 silly reify mark deleted [
+51 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@next\\swc-win32-arm64-msvc'
+51 silly reify ]
+52 warn reify invalid or damaged lockfile detected
+52 warn reify please re-try this operation once it completes
+52 warn reify so that the damage can be corrected, or perform
+52 warn reify a fresh install with no lockfile if the problem persists.
+53 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@next\swc-linux-x64-musl
+54 silly reify mark deleted [
+54 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@next\\swc-linux-x64-musl'
+54 silly reify ]
+55 warn reify invalid or damaged lockfile detected
+55 warn reify please re-try this operation once it completes
+55 warn reify so that the damage can be corrected, or perform
+55 warn reify a fresh install with no lockfile if the problem persists.
+56 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@next\swc-linux-x64-gnu
+57 silly reify mark deleted [
+57 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@next\\swc-linux-x64-gnu'
+57 silly reify ]
+58 warn reify invalid or damaged lockfile detected
+58 warn reify please re-try this operation once it completes
+58 warn reify so that the damage can be corrected, or perform
+58 warn reify a fresh install with no lockfile if the problem persists.
+59 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@next\swc-linux-arm64-musl
+60 silly reify mark deleted [
+60 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@next\\swc-linux-arm64-musl'
+60 silly reify ]
+61 warn reify invalid or damaged lockfile detected
+61 warn reify please re-try this operation once it completes
+61 warn reify so that the damage can be corrected, or perform
+61 warn reify a fresh install with no lockfile if the problem persists.
+62 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@next\swc-linux-arm64-gnu
+63 silly reify mark deleted [
+63 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@next\\swc-linux-arm64-gnu'
+63 silly reify ]
+64 warn reify invalid or damaged lockfile detected
+64 warn reify please re-try this operation once it completes
+64 warn reify so that the damage can be corrected, or perform
+64 warn reify a fresh install with no lockfile if the problem persists.
+65 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@next\swc-darwin-x64
+66 silly reify mark deleted [
+66 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@next\\swc-darwin-x64'
+66 silly reify ]
+67 warn reify invalid or damaged lockfile detected
+67 warn reify please re-try this operation once it completes
+67 warn reify so that the damage can be corrected, or perform
+67 warn reify a fresh install with no lockfile if the problem persists.
+68 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@next\swc-darwin-arm64
+69 silly reify mark deleted [
+69 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@next\\swc-darwin-arm64'
+69 silly reify ]
+70 warn reify invalid or damaged lockfile detected
+70 warn reify please re-try this operation once it completes
+70 warn reify so that the damage can be corrected, or perform
+70 warn reify a fresh install with no lockfile if the problem persists.
+71 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@img\sharp-win32-ia32
+72 silly reify mark deleted [
+72 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@img\\sharp-win32-ia32'
+72 silly reify ]
+73 warn reify invalid or damaged lockfile detected
+73 warn reify please re-try this operation once it completes
+73 warn reify so that the damage can be corrected, or perform
+73 warn reify a fresh install with no lockfile if the problem persists.
+74 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@img\sharp-win32-arm64
+75 silly reify mark deleted [
+75 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@img\\sharp-win32-arm64'
+75 silly reify ]
+76 warn reify invalid or damaged lockfile detected
+76 warn reify please re-try this operation once it completes
+76 warn reify so that the damage can be corrected, or perform
+76 warn reify a fresh install with no lockfile if the problem persists.
+77 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@img\sharp-webcontainers-wasm32
+78 silly reify mark deleted [
+78 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@img\\sharp-webcontainers-wasm32'
+78 silly reify ]
+79 warn reify invalid or damaged lockfile detected
+79 warn reify please re-try this operation once it completes
+79 warn reify so that the damage can be corrected, or perform
+79 warn reify a fresh install with no lockfile if the problem persists.
+80 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@img\sharp-linuxmusl-x64
+81 silly reify mark deleted [
+81 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@img\\sharp-linuxmusl-x64'
+81 silly reify ]
+82 warn reify invalid or damaged lockfile detected
+82 warn reify please re-try this operation once it completes
+82 warn reify so that the damage can be corrected, or perform
+82 warn reify a fresh install with no lockfile if the problem persists.
+83 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@img\sharp-linuxmusl-arm64
+84 silly reify mark deleted [
+84 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@img\\sharp-linuxmusl-arm64'
+84 silly reify ]
+85 warn reify invalid or damaged lockfile detected
+85 warn reify please re-try this operation once it completes
+85 warn reify so that the damage can be corrected, or perform
+85 warn reify a fresh install with no lockfile if the problem persists.
+86 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@img\sharp-linux-x64
+87 silly reify mark deleted [
+87 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@img\\sharp-linux-x64'
+87 silly reify ]
+88 warn reify invalid or damaged lockfile detected
+88 warn reify please re-try this operation once it completes
+88 warn reify so that the damage can be corrected, or perform
+88 warn reify a fresh install with no lockfile if the problem persists.
+89 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@img\sharp-linux-s390x
+90 silly reify mark deleted [
+90 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@img\\sharp-linux-s390x'
+90 silly reify ]
+91 warn reify invalid or damaged lockfile detected
+91 warn reify please re-try this operation once it completes
+91 warn reify so that the damage can be corrected, or perform
+91 warn reify a fresh install with no lockfile if the problem persists.
+92 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@img\sharp-linux-riscv64
+93 silly reify mark deleted [
+93 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@img\\sharp-linux-riscv64'
+93 silly reify ]
+94 warn reify invalid or damaged lockfile detected
+94 warn reify please re-try this operation once it completes
+94 warn reify so that the damage can be corrected, or perform
+94 warn reify a fresh install with no lockfile if the problem persists.
+95 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@img\sharp-linux-ppc64
+96 silly reify mark deleted [
+96 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@img\\sharp-linux-ppc64'
+96 silly reify ]
+97 warn reify invalid or damaged lockfile detected
+97 warn reify please re-try this operation once it completes
+97 warn reify so that the damage can be corrected, or perform
+97 warn reify a fresh install with no lockfile if the problem persists.
+98 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@img\sharp-linux-arm64
+99 silly reify mark deleted [
+99 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@img\\sharp-linux-arm64'
+99 silly reify ]
+100 warn reify invalid or damaged lockfile detected
+100 warn reify please re-try this operation once it completes
+100 warn reify so that the damage can be corrected, or perform
+100 warn reify a fresh install with no lockfile if the problem persists.
+101 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@img\sharp-linux-arm
+102 silly reify mark deleted [
+102 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@img\\sharp-linux-arm'
+102 silly reify ]
+103 warn reify invalid or damaged lockfile detected
+103 warn reify please re-try this operation once it completes
+103 warn reify so that the damage can be corrected, or perform
+103 warn reify a fresh install with no lockfile if the problem persists.
+104 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@img\sharp-libvips-linuxmusl-x64
+105 silly reify mark deleted [
+105 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@img\\sharp-libvips-linuxmusl-x64'
+105 silly reify ]
+106 warn reify invalid or damaged lockfile detected
+106 warn reify please re-try this operation once it completes
+106 warn reify so that the damage can be corrected, or perform
+106 warn reify a fresh install with no lockfile if the problem persists.
+107 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@img\sharp-libvips-linuxmusl-arm64
+108 silly reify mark deleted [
+108 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@img\\sharp-libvips-linuxmusl-arm64'
+108 silly reify ]
+109 warn reify invalid or damaged lockfile detected
+109 warn reify please re-try this operation once it completes
+109 warn reify so that the damage can be corrected, or perform
+109 warn reify a fresh install with no lockfile if the problem persists.
+110 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@img\sharp-libvips-linux-x64
+111 silly reify mark deleted [
+111 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@img\\sharp-libvips-linux-x64'
+111 silly reify ]
+112 warn reify invalid or damaged lockfile detected
+112 warn reify please re-try this operation once it completes
+112 warn reify so that the damage can be corrected, or perform
+112 warn reify a fresh install with no lockfile if the problem persists.
+113 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@img\sharp-libvips-linux-s390x
+114 silly reify mark deleted [
+114 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@img\\sharp-libvips-linux-s390x'
+114 silly reify ]
+115 warn reify invalid or damaged lockfile detected
+115 warn reify please re-try this operation once it completes
+115 warn reify so that the damage can be corrected, or perform
+115 warn reify a fresh install with no lockfile if the problem persists.
+116 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@img\sharp-libvips-linux-riscv64
+117 silly reify mark deleted [
+117 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@img\\sharp-libvips-linux-riscv64'
+117 silly reify ]
+118 warn reify invalid or damaged lockfile detected
+118 warn reify please re-try this operation once it completes
+118 warn reify so that the damage can be corrected, or perform
+118 warn reify a fresh install with no lockfile if the problem persists.
+119 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@img\sharp-libvips-linux-ppc64
+120 silly reify mark deleted [
+120 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@img\\sharp-libvips-linux-ppc64'
+120 silly reify ]
+121 warn reify invalid or damaged lockfile detected
+121 warn reify please re-try this operation once it completes
+121 warn reify so that the damage can be corrected, or perform
+121 warn reify a fresh install with no lockfile if the problem persists.
+122 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@img\sharp-libvips-linux-arm64
+123 silly reify mark deleted [
+123 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@img\\sharp-libvips-linux-arm64'
+123 silly reify ]
+124 warn reify invalid or damaged lockfile detected
+124 warn reify please re-try this operation once it completes
+124 warn reify so that the damage can be corrected, or perform
+124 warn reify a fresh install with no lockfile if the problem persists.
+125 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@img\sharp-libvips-linux-arm
+126 silly reify mark deleted [
+126 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@img\\sharp-libvips-linux-arm'
+126 silly reify ]
+127 warn reify invalid or damaged lockfile detected
+127 warn reify please re-try this operation once it completes
+127 warn reify so that the damage can be corrected, or perform
+127 warn reify a fresh install with no lockfile if the problem persists.
+128 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@img\sharp-libvips-darwin-x64
+129 silly reify mark deleted [
+129 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@img\\sharp-libvips-darwin-x64'
+129 silly reify ]
+130 warn reify invalid or damaged lockfile detected
+130 warn reify please re-try this operation once it completes
+130 warn reify so that the damage can be corrected, or perform
+130 warn reify a fresh install with no lockfile if the problem persists.
+131 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@img\sharp-libvips-darwin-arm64
+132 silly reify mark deleted [
+132 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@img\\sharp-libvips-darwin-arm64'
+132 silly reify ]
+133 warn reify invalid or damaged lockfile detected
+133 warn reify please re-try this operation once it completes
+133 warn reify so that the damage can be corrected, or perform
+133 warn reify a fresh install with no lockfile if the problem persists.
+134 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@img\sharp-freebsd-wasm32
+135 silly reify mark deleted [
+135 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@img\\sharp-freebsd-wasm32'
+135 silly reify ]
+136 warn reify invalid or damaged lockfile detected
+136 warn reify please re-try this operation once it completes
+136 warn reify so that the damage can be corrected, or perform
+136 warn reify a fresh install with no lockfile if the problem persists.
+137 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@img\sharp-darwin-x64
+138 silly reify mark deleted [
+138 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@img\\sharp-darwin-x64'
+138 silly reify ]
+139 warn reify invalid or damaged lockfile detected
+139 warn reify please re-try this operation once it completes
+139 warn reify so that the damage can be corrected, or perform
+139 warn reify a fresh install with no lockfile if the problem persists.
+140 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@img\sharp-darwin-arm64
+141 silly reify mark deleted [
+141 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@img\\sharp-darwin-arm64'
+141 silly reify ]
+142 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\vite\node_modules\fsevents
+143 silly reify mark deleted [
+143 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\vite\\node_modules\\fsevents'
+143 silly reify ]
+144 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\tsx\node_modules\fsevents
+145 silly reify mark deleted [
+145 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\tsx\\node_modules\\fsevents'
+145 silly reify ]
+146 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\rolldown\node_modules\@rolldown\binding-win32-arm64-msvc
+147 silly reify mark deleted [
+147 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\rolldown\\node_modules\\@rolldown\\binding-win32-arm64-msvc'
+147 silly reify ]
+148 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\rolldown\node_modules\@rolldown\binding-openharmony-arm64
+149 silly reify mark deleted [
+149 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\rolldown\\node_modules\\@rolldown\\binding-openharmony-arm64'
+149 silly reify ]
+150 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\rolldown\node_modules\@rolldown\binding-linux-x64-musl
+151 silly reify mark deleted [
+151 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\rolldown\\node_modules\\@rolldown\\binding-linux-x64-musl'
+151 silly reify ]
+152 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\rolldown\node_modules\@rolldown\binding-linux-x64-gnu
+153 silly reify mark deleted [
+153 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\rolldown\\node_modules\\@rolldown\\binding-linux-x64-gnu'
+153 silly reify ]
+154 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\rolldown\node_modules\@rolldown\binding-linux-s390x-gnu
+155 silly reify mark deleted [
+155 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\rolldown\\node_modules\\@rolldown\\binding-linux-s390x-gnu'
+155 silly reify ]
+156 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\rolldown\node_modules\@rolldown\binding-linux-ppc64-gnu
+157 silly reify mark deleted [
+157 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\rolldown\\node_modules\\@rolldown\\binding-linux-ppc64-gnu'
+157 silly reify ]
+158 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\rolldown\node_modules\@rolldown\binding-linux-arm64-musl
+159 silly reify mark deleted [
+159 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\rolldown\\node_modules\\@rolldown\\binding-linux-arm64-musl'
+159 silly reify ]
+160 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\rolldown\node_modules\@rolldown\binding-linux-arm64-gnu
+161 silly reify mark deleted [
+161 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\rolldown\\node_modules\\@rolldown\\binding-linux-arm64-gnu'
+161 silly reify ]
+162 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\rolldown\node_modules\@rolldown\binding-linux-arm-gnueabihf
+163 silly reify mark deleted [
+163 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\rolldown\\node_modules\\@rolldown\\binding-linux-arm-gnueabihf'
+163 silly reify ]
+164 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\rolldown\node_modules\@rolldown\binding-freebsd-x64
+165 silly reify mark deleted [
+165 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\rolldown\\node_modules\\@rolldown\\binding-freebsd-x64'
+165 silly reify ]
+166 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\rolldown\node_modules\@rolldown\binding-darwin-x64
+167 silly reify mark deleted [
+167 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\rolldown\\node_modules\\@rolldown\\binding-darwin-x64'
+167 silly reify ]
+168 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\rolldown\node_modules\@rolldown\binding-darwin-arm64
+169 silly reify mark deleted [
+169 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\rolldown\\node_modules\\@rolldown\\binding-darwin-arm64'
+169 silly reify ]
+170 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\rolldown\node_modules\@rolldown\binding-android-arm64
+171 silly reify mark deleted [
+171 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\rolldown\\node_modules\\@rolldown\\binding-android-arm64'
+171 silly reify ]
+172 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\lightningcss\node_modules\lightningcss-win32-arm64-msvc
+173 silly reify mark deleted [
+173 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\lightningcss\\node_modules\\lightningcss-win32-arm64-msvc'
+173 silly reify ]
+174 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\lightningcss\node_modules\lightningcss-linux-x64-musl
+175 silly reify mark deleted [
+175 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\lightningcss\\node_modules\\lightningcss-linux-x64-musl'
+175 silly reify ]
+176 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\lightningcss\node_modules\lightningcss-linux-x64-gnu
+177 silly reify mark deleted [
+177 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\lightningcss\\node_modules\\lightningcss-linux-x64-gnu'
+177 silly reify ]
+178 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\lightningcss\node_modules\lightningcss-linux-arm64-musl
+179 silly reify mark deleted [
+179 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\lightningcss\\node_modules\\lightningcss-linux-arm64-musl'
+179 silly reify ]
+180 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\lightningcss\node_modules\lightningcss-linux-arm64-gnu
+181 silly reify mark deleted [
+181 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\lightningcss\\node_modules\\lightningcss-linux-arm64-gnu'
+181 silly reify ]
+182 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\lightningcss\node_modules\lightningcss-linux-arm-gnueabihf
+183 silly reify mark deleted [
+183 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\lightningcss\\node_modules\\lightningcss-linux-arm-gnueabihf'
+183 silly reify ]
+184 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\lightningcss\node_modules\lightningcss-freebsd-x64
+185 silly reify mark deleted [
+185 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\lightningcss\\node_modules\\lightningcss-freebsd-x64'
+185 silly reify ]
+186 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\lightningcss\node_modules\lightningcss-darwin-x64
+187 silly reify mark deleted [
+187 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\lightningcss\\node_modules\\lightningcss-darwin-x64'
+187 silly reify ]
+188 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\lightningcss\node_modules\lightningcss-darwin-arm64
+189 silly reify mark deleted [
+189 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\lightningcss\\node_modules\\lightningcss-darwin-arm64'
+189 silly reify ]
+190 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\lightningcss\node_modules\lightningcss-android-arm64
+191 silly reify mark deleted [
+191 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\lightningcss\\node_modules\\lightningcss-android-arm64'
+191 silly reify ]
+192 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\esbuild\node_modules\@esbuild\win32-ia32
+193 silly reify mark deleted [
+193 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\esbuild\\node_modules\\@esbuild\\win32-ia32'
+193 silly reify ]
+194 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\esbuild\node_modules\@esbuild\win32-arm64
+195 silly reify mark deleted [
+195 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\esbuild\\node_modules\\@esbuild\\win32-arm64'
+195 silly reify ]
+196 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\esbuild\node_modules\@esbuild\sunos-x64
+197 silly reify mark deleted [
+197 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\esbuild\\node_modules\\@esbuild\\sunos-x64'
+197 silly reify ]
+198 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\esbuild\node_modules\@esbuild\openharmony-arm64
+199 silly reify mark deleted [
+199 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\esbuild\\node_modules\\@esbuild\\openharmony-arm64'
+199 silly reify ]
+200 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\esbuild\node_modules\@esbuild\openbsd-x64
+201 silly reify mark deleted [
+201 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\esbuild\\node_modules\\@esbuild\\openbsd-x64'
+201 silly reify ]
+202 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\esbuild\node_modules\@esbuild\openbsd-arm64
+203 silly reify mark deleted [
+203 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\esbuild\\node_modules\\@esbuild\\openbsd-arm64'
+203 silly reify ]
+204 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\esbuild\node_modules\@esbuild\netbsd-x64
+205 silly reify mark deleted [
+205 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\esbuild\\node_modules\\@esbuild\\netbsd-x64'
+205 silly reify ]
+206 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\esbuild\node_modules\@esbuild\netbsd-arm64
+207 silly reify mark deleted [
+207 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\esbuild\\node_modules\\@esbuild\\netbsd-arm64'
+207 silly reify ]
+208 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\esbuild\node_modules\@esbuild\linux-x64
+209 silly reify mark deleted [
+209 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\esbuild\\node_modules\\@esbuild\\linux-x64'
+209 silly reify ]
+210 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\esbuild\node_modules\@esbuild\linux-s390x
+211 silly reify mark deleted [
+211 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\esbuild\\node_modules\\@esbuild\\linux-s390x'
+211 silly reify ]
+212 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\esbuild\node_modules\@esbuild\linux-riscv64
+213 silly reify mark deleted [
+213 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\esbuild\\node_modules\\@esbuild\\linux-riscv64'
+213 silly reify ]
+214 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\esbuild\node_modules\@esbuild\linux-ppc64
+215 silly reify mark deleted [
+215 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\esbuild\\node_modules\\@esbuild\\linux-ppc64'
+215 silly reify ]
+216 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\esbuild\node_modules\@esbuild\linux-mips64el
+217 silly reify mark deleted [
+217 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\esbuild\\node_modules\\@esbuild\\linux-mips64el'
+217 silly reify ]
+218 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\esbuild\node_modules\@esbuild\linux-loong64
+219 silly reify mark deleted [
+219 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\esbuild\\node_modules\\@esbuild\\linux-loong64'
+219 silly reify ]
+220 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\esbuild\node_modules\@esbuild\linux-ia32
+221 silly reify mark deleted [
+221 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\esbuild\\node_modules\\@esbuild\\linux-ia32'
+221 silly reify ]
+222 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\esbuild\node_modules\@esbuild\linux-arm64
+223 silly reify mark deleted [
+223 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\esbuild\\node_modules\\@esbuild\\linux-arm64'
+223 silly reify ]
+224 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\esbuild\node_modules\@esbuild\linux-arm
+225 silly reify mark deleted [
+225 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\esbuild\\node_modules\\@esbuild\\linux-arm'
+225 silly reify ]
+226 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\esbuild\node_modules\@esbuild\freebsd-x64
+227 silly reify mark deleted [
+227 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\esbuild\\node_modules\\@esbuild\\freebsd-x64'
+227 silly reify ]
+228 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\esbuild\node_modules\@esbuild\freebsd-arm64
+229 silly reify mark deleted [
+229 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\esbuild\\node_modules\\@esbuild\\freebsd-arm64'
+229 silly reify ]
+230 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\esbuild\node_modules\@esbuild\darwin-x64
+231 silly reify mark deleted [
+231 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\esbuild\\node_modules\\@esbuild\\darwin-x64'
+231 silly reify ]
+232 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\esbuild\node_modules\@esbuild\darwin-arm64
+233 silly reify mark deleted [
+233 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\esbuild\\node_modules\\@esbuild\\darwin-arm64'
+233 silly reify ]
+234 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\esbuild\node_modules\@esbuild\android-x64
+235 silly reify mark deleted [
+235 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\esbuild\\node_modules\\@esbuild\\android-x64'
+235 silly reify ]
+236 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\esbuild\node_modules\@esbuild\android-arm64
+237 silly reify mark deleted [
+237 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\esbuild\\node_modules\\@esbuild\\android-arm64'
+237 silly reify ]
+238 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\esbuild\node_modules\@esbuild\android-arm
+239 silly reify mark deleted [
+239 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\esbuild\\node_modules\\@esbuild\\android-arm'
+239 silly reify ]
+240 verbose reify failed optional dependency C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\esbuild\node_modules\@esbuild\aix-ppc64
+241 silly reify mark deleted [
+241 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\esbuild\\node_modules\\@esbuild\\aix-ppc64'
+241 silly reify ]
+242 warn reify invalid or damaged lockfile detected
+242 warn reify please re-try this operation once it completes
+242 warn reify so that the damage can be corrected, or perform
+242 warn reify a fresh install with no lockfile if the problem persists.
+243 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@tailwindcss\node\node_modules\lightningcss-win32-arm64-msvc
+244 silly reify mark deleted [
+244 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@tailwindcss\\node\\node_modules\\lightningcss-win32-arm64-msvc'
+244 silly reify ]
+245 warn reify invalid or damaged lockfile detected
+245 warn reify please re-try this operation once it completes
+245 warn reify so that the damage can be corrected, or perform
+245 warn reify a fresh install with no lockfile if the problem persists.
+246 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@tailwindcss\node\node_modules\lightningcss-linux-x64-musl
+247 silly reify mark deleted [
+247 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@tailwindcss\\node\\node_modules\\lightningcss-linux-x64-musl'
+247 silly reify ]
+248 warn reify invalid or damaged lockfile detected
+248 warn reify please re-try this operation once it completes
+248 warn reify so that the damage can be corrected, or perform
+248 warn reify a fresh install with no lockfile if the problem persists.
+249 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@tailwindcss\node\node_modules\lightningcss-linux-x64-gnu
+250 silly reify mark deleted [
+250 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@tailwindcss\\node\\node_modules\\lightningcss-linux-x64-gnu'
+250 silly reify ]
+251 warn reify invalid or damaged lockfile detected
+251 warn reify please re-try this operation once it completes
+251 warn reify so that the damage can be corrected, or perform
+251 warn reify a fresh install with no lockfile if the problem persists.
+252 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@tailwindcss\node\node_modules\lightningcss-linux-arm64-musl
+253 silly reify mark deleted [
+253 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@tailwindcss\\node\\node_modules\\lightningcss-linux-arm64-musl'
+253 silly reify ]
+254 warn reify invalid or damaged lockfile detected
+254 warn reify please re-try this operation once it completes
+254 warn reify so that the damage can be corrected, or perform
+254 warn reify a fresh install with no lockfile if the problem persists.
+255 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@tailwindcss\node\node_modules\lightningcss-linux-arm64-gnu
+256 silly reify mark deleted [
+256 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@tailwindcss\\node\\node_modules\\lightningcss-linux-arm64-gnu'
+256 silly reify ]
+257 warn reify invalid or damaged lockfile detected
+257 warn reify please re-try this operation once it completes
+257 warn reify so that the damage can be corrected, or perform
+257 warn reify a fresh install with no lockfile if the problem persists.
+258 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@tailwindcss\node\node_modules\lightningcss-linux-arm-gnueabihf
+259 silly reify mark deleted [
+259 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@tailwindcss\\node\\node_modules\\lightningcss-linux-arm-gnueabihf'
+259 silly reify ]
+260 warn reify invalid or damaged lockfile detected
+260 warn reify please re-try this operation once it completes
+260 warn reify so that the damage can be corrected, or perform
+260 warn reify a fresh install with no lockfile if the problem persists.
+261 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@tailwindcss\node\node_modules\lightningcss-freebsd-x64
+262 silly reify mark deleted [
+262 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@tailwindcss\\node\\node_modules\\lightningcss-freebsd-x64'
+262 silly reify ]
+263 warn reify invalid or damaged lockfile detected
+263 warn reify please re-try this operation once it completes
+263 warn reify so that the damage can be corrected, or perform
+263 warn reify a fresh install with no lockfile if the problem persists.
+264 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@tailwindcss\node\node_modules\lightningcss-darwin-x64
+265 silly reify mark deleted [
+265 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@tailwindcss\\node\\node_modules\\lightningcss-darwin-x64'
+265 silly reify ]
+266 warn reify invalid or damaged lockfile detected
+266 warn reify please re-try this operation once it completes
+266 warn reify so that the damage can be corrected, or perform
+266 warn reify a fresh install with no lockfile if the problem persists.
+267 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@tailwindcss\node\node_modules\lightningcss-darwin-arm64
+268 silly reify mark deleted [
+268 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@tailwindcss\\node\\node_modules\\lightningcss-darwin-arm64'
+268 silly reify ]
+269 warn reify invalid or damaged lockfile detected
+269 warn reify please re-try this operation once it completes
+269 warn reify so that the damage can be corrected, or perform
+269 warn reify a fresh install with no lockfile if the problem persists.
+270 verbose reify unrecognized node in tree C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df\node_modules\@tailwindcss\node\node_modules\lightningcss-android-arm64
+271 silly reify mark deleted [
+271 silly reify   'C:\\Users\\Owner\\Desktop\\AstraOrganized2\\astra-remaining-improvements\\stage\\9e1958f807df\\node_modules\\@tailwindcss\\node\\node_modules\\lightningcss-android-arm64'
+271 silly reify ]
+272 silly packumentCache corgi:https://registry.npmjs.org/why-is-node-running cache-miss
+273 silly packumentCache corgi:https://registry.npmjs.org/zod cache-miss
+274 silly packumentCache corgi:https://registry.npmjs.org/vite cache-miss
+275 silly packumentCache corgi:https://registry.npmjs.org/undici-types cache-miss
+276 silly packumentCache corgi:https://registry.npmjs.org/typescript cache-miss
+277 silly packumentCache corgi:https://registry.npmjs.org/tsx cache-miss
+278 silly packumentCache corgi:https://registry.npmjs.org/vitest cache-miss
+279 silly packumentCache corgi:https://registry.npmjs.org/tslib cache-miss
+280 silly packumentCache corgi:https://registry.npmjs.org/tinyrainbow cache-miss
+281 silly packumentCache corgi:https://registry.npmjs.org/tinyglobby cache-miss
+282 silly packumentCache corgi:https://registry.npmjs.org/uuid cache-miss
+283 silly packumentCache corgi:https://registry.npmjs.org/tinyexec cache-miss
+284 silly packumentCache corgi:https://registry.npmjs.org/tinybench cache-miss
+285 silly packumentCache corgi:https://registry.npmjs.org/tapable cache-miss
+286 silly packumentCache corgi:https://registry.npmjs.org/tailwindcss cache-miss
+287 silly packumentCache corgi:https://registry.npmjs.org/styled-jsx cache-miss
+288 silly packumentCache corgi:https://registry.npmjs.org/source-map-js cache-miss
+289 silly packumentCache corgi:https://registry.npmjs.org/std-env cache-miss
+290 silly packumentCache corgi:https://registry.npmjs.org/stackback cache-miss
+291 silly packumentCache corgi:https://registry.npmjs.org/semver cache-miss
+292 silly packumentCache corgi:https://registry.npmjs.org/siginfo cache-miss
+293 silly packumentCache corgi:https://registry.npmjs.org/scheduler cache-miss
+294 silly packumentCache corgi:https://registry.npmjs.org/sharp cache-miss
+295 silly packumentCache corgi:https://registry.npmjs.org/rolldown cache-miss
+296 silly packumentCache corgi:https://registry.npmjs.org/react-dom cache-miss
+297 silly packumentCache corgi:https://registry.npmjs.org/react cache-miss
+298 silly packumentCache corgi:https://registry.npmjs.org/postcss cache-miss
+299 silly packumentCache corgi:https://registry.npmjs.org/picomatch cache-miss
+300 silly packumentCache corgi:https://registry.npmjs.org/obug cache-miss
+301 silly packumentCache corgi:https://registry.npmjs.org/picocolors cache-miss
+302 silly packumentCache corgi:https://registry.npmjs.org/pathe cache-miss
+303 silly packumentCache corgi:https://registry.npmjs.org/node-cron cache-miss
+304 silly packumentCache corgi:https://registry.npmjs.org/next cache-miss
+305 silly packumentCache corgi:https://registry.npmjs.org/magic-string cache-miss
+306 silly packumentCache corgi:https://registry.npmjs.org/nanoid cache-miss
+307 silly packumentCache corgi:https://registry.npmjs.org/lightningcss-win32-x64-msvc cache-miss
+308 silly packumentCache corgi:https://registry.npmjs.org/lightningcss cache-miss
+309 silly packumentCache corgi:https://registry.npmjs.org/jiti cache-miss
+310 silly packumentCache corgi:https://registry.npmjs.org/graceful-fs cache-miss
+311 silly packumentCache corgi:https://registry.npmjs.org/fdir cache-miss
+312 silly packumentCache corgi:https://registry.npmjs.org/expect-type cache-miss
+313 silly packumentCache corgi:https://registry.npmjs.org/esbuild cache-miss
+314 silly packumentCache corgi:https://registry.npmjs.org/estree-walker cache-miss
+315 silly packumentCache corgi:https://registry.npmjs.org/es-module-lexer cache-miss
+316 silly packumentCache corgi:https://registry.npmjs.org/detect-libc cache-miss
+317 silly packumentCache corgi:https://registry.npmjs.org/csstype cache-miss
+318 silly packumentCache corgi:https://registry.npmjs.org/client-only cache-miss
+319 silly packumentCache corgi:https://registry.npmjs.org/chai cache-miss
+320 silly packumentCache corgi:https://registry.npmjs.org/caniuse-lite cache-miss
+321 silly packumentCache corgi:https://registry.npmjs.org/baseline-browser-mapping cache-miss
+322 silly packumentCache corgi:https://registry.npmjs.org/enhanced-resolve cache-miss
+323 silly packumentCache corgi:https://registry.npmjs.org/@vitest%2futils cache-miss
+324 silly packumentCache corgi:https://registry.npmjs.org/assertion-error cache-miss
+325 silly packumentCache corgi:https://registry.npmjs.org/@vitest%2fspy cache-miss
+326 silly packumentCache corgi:https://registry.npmjs.org/@vitest%2fsnapshot cache-miss
+327 silly packumentCache corgi:https://registry.npmjs.org/convert-source-map cache-miss
+328 silly packumentCache corgi:https://registry.npmjs.org/@vitest%2fpretty-format cache-miss
+329 silly packumentCache corgi:https://registry.npmjs.org/@vitest%2frunner cache-miss
+330 silly packumentCache corgi:https://registry.npmjs.org/@vitest%2fmocker cache-miss
+331 silly packumentCache corgi:https://registry.npmjs.org/@vitest%2fexpect cache-miss
+332 silly packumentCache corgi:https://registry.npmjs.org/@types%2freact-dom cache-miss
+333 silly packumentCache corgi:https://registry.npmjs.org/@types%2fnode-cron cache-miss
+334 silly packumentCache corgi:https://registry.npmjs.org/@types%2fnode cache-miss
+335 silly packumentCache corgi:https://registry.npmjs.org/@types%2freact cache-miss
+336 silly packumentCache corgi:https://registry.npmjs.org/@types%2festree cache-miss
+337 silly packumentCache corgi:https://registry.npmjs.org/@types%2fdeep-eql cache-miss
+338 silly packumentCache corgi:https://registry.npmjs.org/@tailwindcss%2fpostcss cache-miss
+339 silly packumentCache corgi:https://registry.npmjs.org/@types%2fchai cache-miss
+340 silly packumentCache corgi:https://registry.npmjs.org/@swc%2fhelpers cache-miss
+341 silly packumentCache corgi:https://registry.npmjs.org/@tailwindcss%2foxide-win32-x64-msvc cache-miss
+342 silly packumentCache corgi:https://registry.npmjs.org/@tailwindcss%2foxide cache-miss
+343 silly packumentCache corgi:https://registry.npmjs.org/@tailwindcss%2fnode cache-miss
+344 silly packumentCache corgi:https://registry.npmjs.org/@standard-schema%2fspec cache-miss
+345 silly packumentCache corgi:https://registry.npmjs.org/@rolldown%2fpluginutils cache-miss
+346 silly packumentCache corgi:https://registry.npmjs.org/@rolldown%2fbinding-win32-x64-msvc cache-miss
+347 silly packumentCache corgi:https://registry.npmjs.org/@next%2fswc-win32-x64-msvc cache-miss
+348 silly packumentCache corgi:https://registry.npmjs.org/@oxc-project%2ftypes cache-miss
+349 silly packumentCache corgi:https://registry.npmjs.org/@jridgewell%2ftrace-mapping cache-miss
+350 silly packumentCache corgi:https://registry.npmjs.org/@jridgewell%2fresolve-uri cache-miss
+351 silly packumentCache corgi:https://registry.npmjs.org/@jridgewell%2fremapping cache-miss
+352 silly packumentCache corgi:https://registry.npmjs.org/@img%2fsharp-win32-x64 cache-miss
+353 silly packumentCache corgi:https://registry.npmjs.org/@jridgewell%2fgen-mapping cache-miss
+354 silly packumentCache corgi:https://registry.npmjs.org/@alloc%2fquick-lru cache-miss
+355 silly packumentCache corgi:https://registry.npmjs.org/@img%2fcolour cache-miss
+356 silly packumentCache corgi:https://registry.npmjs.org/@esbuild%2fwin32-x64 cache-miss
+357 silly packumentCache corgi:https://registry.npmjs.org/postcss cache-miss
+358 silly packumentCache corgi:https://registry.npmjs.org/lightningcss-win32-x64-msvc cache-miss
+359 silly packumentCache corgi:https://registry.npmjs.org/@jridgewell%2fsourcemap-codec cache-miss
+360 silly packumentCache corgi:https://registry.npmjs.org/lightningcss cache-miss
+361 silly packumentCache corgi:https://registry.npmjs.org/@next%2fenv cache-miss
+362 http fetch GET 200 https://registry.npmjs.org/why-is-node-running 2234ms (cache stale)
+363 silly packumentCache corgi:https://registry.npmjs.org/why-is-node-running set size:21492 disposed:false
+364 http fetch GET 200 https://registry.npmjs.org/zod 2431ms (cache stale)
+365 silly packumentCache corgi:https://registry.npmjs.org/zod set size:1149503 disposed:false
+366 http fetch GET 200 https://registry.npmjs.org/vite 2561ms (cache stale)
+367 silly packumentCache corgi:https://registry.npmjs.org/vite set size:2307868 disposed:false
+368 http fetch GET 200 https://registry.npmjs.org/tsx 2664ms (cache stale)
+369 silly packumentCache corgi:https://registry.npmjs.org/tsx set size:140777 disposed:false
+370 http fetch GET 200 https://registry.npmjs.org/vitest 2678ms (cache stale)
+371 silly packumentCache corgi:https://registry.npmjs.org/vitest set size:1281194 disposed:false
+372 http fetch GET 200 https://registry.npmjs.org/undici-types 2757ms (cache stale)
+373 silly packumentCache corgi:https://registry.npmjs.org/undici-types set size:84260 disposed:false
+374 http fetch GET 200 https://registry.npmjs.org/tinyrainbow 2731ms (cache stale)
+375 silly packumentCache corgi:https://registry.npmjs.org/tinyrainbow set size:11424 disposed:false
+376 http fetch GET 200 https://registry.npmjs.org/tinyglobby 2706ms (cache stale)
+377 silly packumentCache corgi:https://registry.npmjs.org/tinyglobby set size:19921 disposed:false
+378 http fetch GET 200 https://registry.npmjs.org/uuid 2712ms (cache stale)
+379 silly packumentCache corgi:https://registry.npmjs.org/uuid set size:84321 disposed:false
+380 http fetch GET 200 https://registry.npmjs.org/tapable 2718ms (cache stale)
+381 silly packumentCache corgi:https://registry.npmjs.org/tapable set size:56849 disposed:false
+382 http fetch GET 200 https://registry.npmjs.org/tinybench 2728ms (cache stale)
+383 silly packumentCache corgi:https://registry.npmjs.org/tinybench set size:61421 disposed:false
+384 http fetch GET 200 https://registry.npmjs.org/tinyexec 2739ms (cache stale)
+385 silly packumentCache corgi:https://registry.npmjs.org/tinyexec set size:24159 disposed:false
+386 http fetch GET 200 https://registry.npmjs.org/source-map-js 2727ms (cache stale)
+387 silly packumentCache corgi:https://registry.npmjs.org/source-map-js set size:7731 disposed:false
+388 http fetch GET 200 https://registry.npmjs.org/stackback 2724ms (cache stale)
+389 silly packumentCache corgi:https://registry.npmjs.org/stackback set size:1083 disposed:false
+390 http fetch GET 200 https://registry.npmjs.org/siginfo 2725ms (cache stale)
+391 silly packumentCache corgi:https://registry.npmjs.org/siginfo set size:3068 disposed:false
+392 http fetch GET 200 https://registry.npmjs.org/tailwindcss 2793ms (cache stale)
+393 silly packumentCache corgi:https://registry.npmjs.org/tailwindcss set size:4802909 disposed:false
+394 http fetch GET 200 https://registry.npmjs.org/std-env 2929ms (cache stale)
+395 silly packumentCache corgi:https://registry.npmjs.org/std-env set size:42683 disposed:false
+396 http fetch GET 200 https://registry.npmjs.org/tslib 2995ms (cache stale)
+397 silly packumentCache corgi:https://registry.npmjs.org/tslib set size:42915 disposed:false
+398 http fetch GET 200 https://registry.npmjs.org/semver 2933ms (cache stale)
+399 silly packumentCache corgi:https://registry.npmjs.org/semver set size:101435 disposed:false
+400 http fetch GET 200 https://registry.npmjs.org/typescript 3106ms (cache stale)
+401 silly packumentCache corgi:https://registry.npmjs.org/typescript set size:8683478 disposed:false
+402 http fetch GET 200 https://registry.npmjs.org/sharp 3434ms (cache stale)
+403 silly packumentCache corgi:https://registry.npmjs.org/sharp set size:296651 disposed:false
+404 http fetch GET 200 https://registry.npmjs.org/postcss 3435ms (cache stale)
+405 silly packumentCache corgi:https://registry.npmjs.org/postcss set size:357674 disposed:false
+406 http fetch GET 200 https://registry.npmjs.org/picomatch 3455ms (cache stale)
+407 silly packumentCache corgi:https://registry.npmjs.org/picomatch set size:46877 disposed:false
+408 http fetch GET 200 https://registry.npmjs.org/react-dom 3504ms (cache stale)
+409 silly packumentCache corgi:https://registry.npmjs.org/react-dom set size:3171695 disposed:false
+410 http fetch GET 200 https://registry.npmjs.org/picocolors 3558ms (cache stale)
+411 silly packumentCache corgi:https://registry.npmjs.org/picocolors set size:5887 disposed:false
+412 http fetch GET 200 https://registry.npmjs.org/scheduler 3614ms (cache stale)
+413 silly packumentCache corgi:https://registry.npmjs.org/scheduler set size:2750812 disposed:false
+414 http fetch GET 200 https://registry.npmjs.org/rolldown 3671ms (cache stale)
+415 silly packumentCache corgi:https://registry.npmjs.org/rolldown set size:1489984 disposed:false
+416 http fetch GET 200 https://registry.npmjs.org/pathe 3696ms (cache stale)
+417 silly packumentCache corgi:https://registry.npmjs.org/pathe set size:31815 disposed:false
+418 http fetch GET 200 https://registry.npmjs.org/node-cron 3696ms (cache stale)
+419 silly packumentCache corgi:https://registry.npmjs.org/node-cron set size:45602 disposed:false
+420 http fetch GET 200 https://registry.npmjs.org/lightningcss-win32-x64-msvc 3695ms (cache stale)
+421 silly packumentCache corgi:https://registry.npmjs.org/lightningcss-win32-x64-msvc set size:39389 disposed:false
+422 http fetch GET 200 https://registry.npmjs.org/obug 3716ms (cache stale)
+423 silly packumentCache corgi:https://registry.npmjs.org/obug set size:20791 disposed:false
+424 http fetch GET 200 https://registry.npmjs.org/lightningcss 3675ms (cache stale)
+425 silly packumentCache corgi:https://registry.npmjs.org/lightningcss set size:95401 disposed:false
+426 http fetch GET 200 https://registry.npmjs.org/nanoid 3717ms (cache stale)
+427 silly packumentCache corgi:https://registry.npmjs.org/nanoid set size:159237 disposed:false
+428 http fetch GET 200 https://registry.npmjs.org/magic-string 3730ms (cache stale)
+429 silly packumentCache corgi:https://registry.npmjs.org/magic-string set size:130835 disposed:false
+430 http fetch GET 200 https://registry.npmjs.org/jiti 3703ms (cache stale)
+431 silly packumentCache corgi:https://registry.npmjs.org/jiti set size:233973 disposed:false
+432 http fetch GET 200 https://registry.npmjs.org/graceful-fs 3716ms (cache stale)
+433 silly packumentCache corgi:https://registry.npmjs.org/graceful-fs set size:59199 disposed:false
+434 http fetch GET 200 https://registry.npmjs.org/fdir 3688ms (cache stale)
+435 silly packumentCache corgi:https://registry.npmjs.org/fdir set size:76905 disposed:false
+436 http fetch GET 200 https://registry.npmjs.org/estree-walker 3631ms (cache stale)
+437 silly packumentCache corgi:https://registry.npmjs.org/estree-walker set size:31700 disposed:false
+438 http fetch GET 200 https://registry.npmjs.org/es-module-lexer 3633ms (cache stale)
+439 silly packumentCache corgi:https://registry.npmjs.org/es-module-lexer set size:111024 disposed:false
+440 http fetch GET 200 https://registry.npmjs.org/client-only 3631ms (cache stale)
+441 silly packumentCache corgi:https://registry.npmjs.org/client-only set size:1585 disposed:false
+442 http fetch GET 200 https://registry.npmjs.org/expect-type 3702ms (cache stale)
+443 silly packumentCache corgi:https://registry.npmjs.org/expect-type set size:78795 disposed:false
+444 http fetch GET 200 https://registry.npmjs.org/esbuild 3717ms (cache stale)
+445 silly packumentCache corgi:https://registry.npmjs.org/esbuild set size:889133 disposed:false
+446 http fetch GET 200 https://registry.npmjs.org/csstype 3689ms (cache stale)
+447 silly packumentCache corgi:https://registry.npmjs.org/csstype set size:143970 disposed:false
+448 http fetch GET 200 https://registry.npmjs.org/assertion-error 3678ms (cache stale)
+449 silly packumentCache corgi:https://registry.npmjs.org/assertion-error set size:4930 disposed:false
+450 http fetch GET 200 https://registry.npmjs.org/chai 3697ms (cache stale)
+451 silly packumentCache corgi:https://registry.npmjs.org/chai set size:93146 disposed:false
+452 http fetch GET 200 https://registry.npmjs.org/styled-jsx 3937ms (cache stale)
+453 silly packumentCache corgi:https://registry.npmjs.org/styled-jsx set size:204992 disposed:false
+454 http fetch GET 200 https://registry.npmjs.org/react 3937ms (cache stale)
+455 silly packumentCache corgi:https://registry.npmjs.org/react set size:2911921 disposed:false
+456 http fetch GET 200 https://registry.npmjs.org/@vitest%2fsnapshot 3812ms (cache stale)
+457 silly packumentCache corgi:https://registry.npmjs.org/@vitest%2fsnapshot set size:172148 disposed:false
+458 http fetch GET 200 https://registry.npmjs.org/convert-source-map 3858ms (cache stale)
+459 silly packumentCache corgi:https://registry.npmjs.org/convert-source-map set size:25370 disposed:false
+460 http fetch GET 200 https://registry.npmjs.org/@vitest%2fpretty-format 3853ms (cache stale)
+461 silly packumentCache corgi:https://registry.npmjs.org/@vitest%2fpretty-format set size:110945 disposed:false
+462 http fetch GET 200 https://registry.npmjs.org/@vitest%2frunner 3866ms (cache stale)
+463 silly packumentCache corgi:https://registry.npmjs.org/@vitest%2frunner set size:163676 disposed:false
+464 http fetch GET 200 https://registry.npmjs.org/@vitest%2fspy 3896ms (cache stale)
+465 silly packumentCache corgi:https://registry.npmjs.org/@vitest%2fspy set size:164456 disposed:false
+466 http fetch GET 200 https://registry.npmjs.org/@vitest%2fexpect 3887ms (cache stale)
+467 silly packumentCache corgi:https://registry.npmjs.org/@vitest%2fexpect set size:200975 disposed:false
+468 http fetch GET 200 https://registry.npmjs.org/enhanced-resolve 3927ms (cache stale)
+469 silly packumentCache corgi:https://registry.npmjs.org/enhanced-resolve set size:176233 disposed:false
+470 http fetch GET 200 https://registry.npmjs.org/@types%2freact-dom 3908ms (cache stale)
+471 silly packumentCache corgi:https://registry.npmjs.org/@types%2freact-dom set size:178745 disposed:false
+472 http fetch GET 200 https://registry.npmjs.org/@vitest%2fmocker 3927ms (cache stale)
+473 silly packumentCache corgi:https://registry.npmjs.org/@vitest%2fmocker set size:130362 disposed:false
+474 http fetch GET 200 https://registry.npmjs.org/@types%2fnode-cron 3929ms (cache stale)
+475 silly packumentCache corgi:https://registry.npmjs.org/@types%2fnode-cron set size:23768 disposed:false
+476 http fetch GET 200 https://registry.npmjs.org/@types%2festree 3931ms (cache stale)
+477 silly packumentCache corgi:https://registry.npmjs.org/@types%2festree set size:37646 disposed:false
+478 http fetch GET 200 https://registry.npmjs.org/@types%2fdeep-eql 3934ms (cache stale)
+479 silly packumentCache corgi:https://registry.npmjs.org/@types%2fdeep-eql set size:2965 disposed:false
+480 http fetch GET 200 https://registry.npmjs.org/caniuse-lite 3995ms (cache stale)
+481 silly packumentCache corgi:https://registry.npmjs.org/caniuse-lite set size:1213104 disposed:false
+482 http fetch GET 200 https://registry.npmjs.org/baseline-browser-mapping 4023ms (cache stale)
+483 silly packumentCache corgi:https://registry.npmjs.org/baseline-browser-mapping set size:193794 disposed:false
+484 http fetch GET 200 https://registry.npmjs.org/@types%2fchai 3992ms (cache stale)
+485 silly packumentCache corgi:https://registry.npmjs.org/@types%2fchai set size:82295 disposed:false
+486 http fetch GET 200 https://registry.npmjs.org/@types%2fnode 4024ms (cache stale)
+487 silly packumentCache corgi:https://registry.npmjs.org/@types%2fnode set size:2321153 disposed:false
+488 http fetch GET 200 https://registry.npmjs.org/@tailwindcss%2fpostcss 4082ms (cache stale)
+489 silly packumentCache corgi:https://registry.npmjs.org/@tailwindcss%2fpostcss set size:1029728 disposed:false
+490 http fetch GET 200 https://registry.npmjs.org/@rolldown%2fpluginutils 4093ms (cache stale)
+491 silly packumentCache corgi:https://registry.npmjs.org/@rolldown%2fpluginutils set size:107027 disposed:false
+492 http fetch GET 200 https://registry.npmjs.org/@tailwindcss%2foxide 4151ms (cache stale)
+493 silly packumentCache corgi:https://registry.npmjs.org/@tailwindcss%2foxide set size:2364232 disposed:false
+494 http fetch GET 200 https://registry.npmjs.org/@standard-schema%2fspec 4247ms (cache stale)
+495 silly packumentCache corgi:https://registry.npmjs.org/@standard-schema%2fspec set size:6141 disposed:false
+496 http fetch GET 200 https://registry.npmjs.org/detect-libc 4342ms (cache stale)
+497 silly packumentCache corgi:https://registry.npmjs.org/detect-libc set size:17663 disposed:false
+498 http fetch GET 200 https://registry.npmjs.org/@oxc-project%2ftypes 4241ms (cache stale)
+499 silly packumentCache corgi:https://registry.npmjs.org/@oxc-project%2ftypes set size:108202 disposed:false
+500 http fetch GET 200 https://registry.npmjs.org/@rolldown%2fbinding-win32-x64-msvc 4260ms (cache stale)
+501 silly packumentCache corgi:https://registry.npmjs.org/@rolldown%2fbinding-win32-x64-msvc set size:529504 disposed:false
+502 http fetch GET 200 https://registry.npmjs.org/@next%2fswc-win32-x64-msvc 4304ms (cache stale)
+503 silly packumentCache corgi:https://registry.npmjs.org/@next%2fswc-win32-x64-msvc set size:2659831 disposed:false
+504 http fetch GET 200 https://registry.npmjs.org/@tailwindcss%2foxide-win32-x64-msvc 4435ms (cache stale)
+505 silly packumentCache corgi:https://registry.npmjs.org/@tailwindcss%2foxide-win32-x64-msvc set size:1264761 disposed:false
+506 http fetch GET 200 https://registry.npmjs.org/@types%2freact 4536ms (cache stale)
+507 silly packumentCache corgi:https://registry.npmjs.org/@types%2freact set size:666086 disposed:false
+508 http fetch GET 200 https://registry.npmjs.org/@swc%2fhelpers 4553ms (cache stale)
+509 silly packumentCache corgi:https://registry.npmjs.org/@swc%2fhelpers set size:96640 disposed:false
+510 http fetch GET 200 https://registry.npmjs.org/@jridgewell%2fremapping 4488ms (cache stale)
+511 silly packumentCache corgi:https://registry.npmjs.org/@jridgewell%2fremapping set size:3429 disposed:false
+512 http fetch GET 200 https://registry.npmjs.org/@tailwindcss%2fnode 4568ms (cache stale)
+513 silly packumentCache corgi:https://registry.npmjs.org/@tailwindcss%2fnode set size:827242 disposed:false
+514 http fetch GET 200 https://registry.npmjs.org/@vitest%2futils 4654ms (cache stale)
+515 silly packumentCache corgi:https://registry.npmjs.org/@vitest%2futils set size:203649 disposed:false
+516 http fetch GET 200 https://registry.npmjs.org/postcss 4516ms (cache stale)
+517 silly packumentCache corgi:https://registry.npmjs.org/postcss set size:357674 disposed:false
+518 silly packumentCache corgi:https://registry.npmjs.org/postcss dispose
+519 http fetch GET 200 https://registry.npmjs.org/@img%2fsharp-win32-x64 4627ms (cache stale)
+520 silly packumentCache corgi:https://registry.npmjs.org/@img%2fsharp-win32-x64 set size:42474 disposed:false
+521 http fetch GET 200 https://registry.npmjs.org/next 5164ms (cache stale)
+522 silly packumentCache corgi:https://registry.npmjs.org/next set size:25538396 disposed:false
+523 http fetch GET 200 https://registry.npmjs.org/@jridgewell%2fgen-mapping 7692ms (cache stale)
+524 silly packumentCache corgi:https://registry.npmjs.org/@jridgewell%2fgen-mapping set size:28202 disposed:false
+525 http fetch GET 200 https://registry.npmjs.org/@jridgewell%2fresolve-uri 7715ms (cache stale)
+526 silly packumentCache corgi:https://registry.npmjs.org/@jridgewell%2fresolve-uri set size:26905 disposed:false
+527 http fetch GET 200 https://registry.npmjs.org/lightningcss-win32-x64-msvc 7662ms (cache stale)
+528 silly packumentCache corgi:https://registry.npmjs.org/lightningcss-win32-x64-msvc set size:39389 disposed:false
+529 silly packumentCache corgi:https://registry.npmjs.org/lightningcss-win32-x64-msvc dispose
+530 http fetch GET 200 https://registry.npmjs.org/@img%2fcolour 7686ms (cache stale)
+531 silly packumentCache corgi:https://registry.npmjs.org/@img%2fcolour set size:3297 disposed:false
+532 http fetch GET 200 https://registry.npmjs.org/@jridgewell%2ftrace-mapping 7766ms (cache stale)
+533 silly packumentCache corgi:https://registry.npmjs.org/@jridgewell%2ftrace-mapping set size:70513 disposed:false
+534 http fetch GET 200 https://registry.npmjs.org/@esbuild%2fwin32-x64 7713ms (cache stale)
+535 silly packumentCache corgi:https://registry.npmjs.org/@esbuild%2fwin32-x64 set size:104624 disposed:false
+536 http fetch GET 200 https://registry.npmjs.org/@alloc%2fquick-lru 7839ms (cache stale)
+537 silly packumentCache corgi:https://registry.npmjs.org/@alloc%2fquick-lru set size:2759 disposed:false
+538 http fetch GET 200 https://registry.npmjs.org/lightningcss 7783ms (cache stale)
+539 silly packumentCache corgi:https://registry.npmjs.org/lightningcss set size:95401 disposed:false
+540 silly packumentCache corgi:https://registry.npmjs.org/lightningcss dispose
+541 http fetch GET 200 https://registry.npmjs.org/@next%2fenv 7817ms (cache stale)
+542 silly packumentCache corgi:https://registry.npmjs.org/@next%2fenv set size:3012286 disposed:false
+543 http fetch GET 200 https://registry.npmjs.org/@jridgewell%2fsourcemap-codec 8193ms (cache stale)
+544 silly packumentCache corgi:https://registry.npmjs.org/@jridgewell%2fsourcemap-codec set size:19571 disposed:false
+545 http cache https://registry.npmjs.org/tinybench/-/tinybench-2.9.0.tgz 12831ms (cache hit)
+546 http cache https://registry.npmjs.org/vite/-/vite-8.2.1.tgz 12964ms (cache hit)
+547 http cache https://registry.npmjs.org/vitest/-/vitest-4.1.10.tgz 12891ms (cache hit)
+548 http cache https://registry.npmjs.org/tsx/-/tsx-4.23.12.tgz 12960ms (cache hit)
+549 http cache https://registry.npmjs.org/uuid/-/uuid-8.3.2.tgz 12867ms (cache hit)
+550 http cache https://registry.npmjs.org/zod/-/zod-4.4.3.tgz 13148ms (cache hit)
+551 http cache https://registry.npmjs.org/tapable/-/tapable-2.3.3.tgz 12867ms (cache hit)
+552 http cache https://registry.npmjs.org/why-is-node-running/-/why-is-node-running-2.3.0.tgz 13293ms (cache hit)
+553 http cache https://registry.npmjs.org/tinyexec/-/tinyexec-1.3.0.tgz 12880ms (cache hit)
+554 http cache https://registry.npmjs.org/siginfo/-/siginfo-2.0.0.tgz 12869ms (cache hit)
+555 http cache https://registry.npmjs.org/tailwindcss/-/tailwindcss-4.3.3.tgz 12687ms (cache hit)
+556 http cache https://registry.npmjs.org/std-env/-/std-env-4.2.0.tgz 12689ms (cache hit)
+557 http cache https://registry.npmjs.org/undici-types/-/undici-types-6.21.0.tgz 12946ms (cache hit)
+558 http cache https://registry.npmjs.org/tinyrainbow/-/tinyrainbow-3.1.1.tgz 12943ms (cache hit)
+559 http cache https://registry.npmjs.org/stackback/-/stackback-0.0.2.tgz 12896ms (cache hit)
+560 http cache https://registry.npmjs.org/tslib/-/tslib-2.8.1.tgz 12694ms (cache hit)
+561 http cache https://registry.npmjs.org/source-map-js/-/source-map-js-1.2.1.tgz 12910ms (cache hit)
+562 http cache https://registry.npmjs.org/sharp/-/sharp-0.35.3.tgz 12170ms (cache hit)
+563 http cache https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz 12460ms (cache hit)
+564 http cache https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz 12309ms (cache hit)
+565 http cache https://registry.npmjs.org/postcss/-/postcss-8.5.26.tgz 12423ms (cache hit)
+566 http cache https://registry.npmjs.org/scheduler/-/scheduler-0.27.0.tgz 12241ms (cache hit)
+567 http cache https://registry.npmjs.org/react-dom/-/react-dom-19.2.8.tgz 12334ms (cache hit)
+568 http cache https://registry.npmjs.org/pathe/-/pathe-2.0.3.tgz 12193ms (cache hit)
+569 http cache https://registry.npmjs.org/rolldown/-/rolldown-1.2.4.tgz 12215ms (cache hit)
+570 http cache https://registry.npmjs.org/node-cron/-/node-cron-3.0.3.tgz 12202ms (cache hit)
+571 http cache https://registry.npmjs.org/picomatch/-/picomatch-4.0.5.tgz 12456ms (cache hit)
+572 http cache https://registry.npmjs.org/nanoid/-/nanoid-3.3.18.tgz 12179ms (cache hit)
+573 http cache https://registry.npmjs.org/lightningcss/-/lightningcss-1.33.0.tgz 12199ms (cache hit)
+574 http cache https://registry.npmjs.org/jiti/-/jiti-2.7.0.tgz 12169ms (cache hit)
+575 http cache https://registry.npmjs.org/client-only/-/client-only-0.0.1.tgz 12140ms (cache hit)
+576 http cache https://registry.npmjs.org/semver/-/semver-7.8.5.tgz 13039ms (cache hit)
+577 http cache https://registry.npmjs.org/expect-type/-/expect-type-1.4.0.tgz 12131ms (cache hit)
+578 http cache https://registry.npmjs.org/estree-walker/-/estree-walker-3.0.3.tgz 12159ms (cache hit)
+579 http cache https://registry.npmjs.org/graceful-fs/-/graceful-fs-4.2.11.tgz 12176ms (cache hit)
+580 http cache https://registry.npmjs.org/magic-string/-/magic-string-0.30.21.tgz 12200ms (cache hit)
+581 http cache https://registry.npmjs.org/fdir/-/fdir-6.5.0.tgz 12172ms (cache hit)
+582 http cache https://registry.npmjs.org/chai/-/chai-6.2.2.tgz 12070ms (cache hit)
+583 http cache https://registry.npmjs.org/csstype/-/csstype-3.2.3.tgz 12098ms (cache hit)
+584 http cache https://registry.npmjs.org/es-module-lexer/-/es-module-lexer-2.3.1.tgz 12166ms (cache hit)
+585 http cache https://registry.npmjs.org/esbuild/-/esbuild-0.28.2.tgz 12113ms (cache hit)
+586 http cache https://registry.npmjs.org/obug/-/obug-2.1.4.tgz 12242ms (cache hit)
+587 http cache https://registry.npmjs.org/@vitest/snapshot/-/snapshot-4.1.10.tgz 11931ms (cache hit)
+588 http cache https://registry.npmjs.org/convert-source-map/-/convert-source-map-2.0.0.tgz 11919ms (cache hit)
+589 http cache https://registry.npmjs.org/assertion-error/-/assertion-error-2.0.1.tgz 12106ms (cache hit)
+590 http cache https://registry.npmjs.org/@vitest/pretty-format/-/pretty-format-4.1.10.tgz 11905ms (cache hit)
+591 http cache https://registry.npmjs.org/react/-/react-19.2.8.tgz 11982ms (cache hit)
+592 http cache https://registry.npmjs.org/@vitest/mocker/-/mocker-4.1.10.tgz 11839ms (cache hit)
+593 http cache https://registry.npmjs.org/@vitest/runner/-/runner-4.1.10.tgz 11902ms (cache hit)
+594 http cache https://registry.npmjs.org/@vitest/expect/-/expect-4.1.10.tgz 11877ms (cache hit)
+595 http cache https://registry.npmjs.org/styled-jsx/-/styled-jsx-5.1.6.tgz 12082ms (cache hit)
+596 http cache https://registry.npmjs.org/@vitest/spy/-/spy-4.1.10.tgz 11897ms (cache hit)
+597 http cache https://registry.npmjs.org/@types/react-dom/-/react-dom-19.2.4.tgz 11860ms (cache hit)
+598 http cache https://registry.npmjs.org/enhanced-resolve/-/enhanced-resolve-5.24.5.tgz 11879ms (cache hit)
+599 http cache https://registry.npmjs.org/@types/estree/-/estree-1.0.9.tgz 11846ms (cache hit)
+600 http cache https://registry.npmjs.org/@rolldown/pluginutils/-/pluginutils-1.0.1.tgz 11644ms (cache hit)
+601 http cache https://registry.npmjs.org/@standard-schema/spec/-/spec-1.1.0.tgz 11500ms (cache hit)
+602 http cache https://registry.npmjs.org/lightningcss-win32-x64-msvc/-/lightningcss-win32-x64-msvc-1.33.0.tgz 12308ms (cache hit)
+603 http cache https://registry.npmjs.org/@tailwindcss/postcss/-/postcss-4.3.3.tgz 11690ms (cache hit)
+604 http cache https://registry.npmjs.org/@types/chai/-/chai-5.2.3.tgz 11812ms (cache hit)
+605 http cache https://registry.npmjs.org/@types/node-cron/-/node-cron-3.0.11.tgz 11887ms (cache hit)
+606 http cache https://registry.npmjs.org/@types/deep-eql/-/deep-eql-4.0.2.tgz 11880ms (cache hit)
+607 http cache https://registry.npmjs.org/@types/node/-/node-22.20.1.tgz 11749ms (cache hit)
+608 http cache https://registry.npmjs.org/@tailwindcss/oxide/-/oxide-4.3.3.tgz 11543ms (cache hit)
+609 http cache https://registry.npmjs.org/@jridgewell/remapping/-/remapping-2.3.5.tgz 11247ms (cache hit)
+610 http cache https://registry.npmjs.org/@swc/helpers/-/helpers-0.5.23.tgz 11257ms (cache hit)
+611 http cache https://registry.npmjs.org/@vitest/utils/-/utils-4.1.10.tgz 11190ms (cache hit)
+612 http cache https://registry.npmjs.org/@tailwindcss/oxide-win32-x64-msvc/-/oxide-win32-x64-msvc-4.3.3.tgz 11316ms (cache hit)
+613 http cache https://registry.npmjs.org/@types/react/-/react-19.2.18.tgz 11290ms (cache hit)
+614 http cache https://registry.npmjs.org/@tailwindcss/node/-/node-4.3.3.tgz 11231ms (cache hit)
+615 http cache https://registry.npmjs.org/caniuse-lite/-/caniuse-lite-1.0.30001809.tgz 11872ms (cache hit)
+616 http cache https://registry.npmjs.org/@rolldown/binding-win32-x64-msvc/-/binding-win32-x64-msvc-1.2.4.tgz 11591ms (cache hit)
+617 http cache https://registry.npmjs.org/@next/swc-win32-x64-msvc/-/swc-win32-x64-msvc-16.3.1.tgz 11715ms (cache hit)
+618 http cache https://registry.npmjs.org/detect-libc/-/detect-libc-2.1.2.tgz 11866ms (cache hit)
+619 http cache https://registry.npmjs.org/baseline-browser-mapping/-/baseline-browser-mapping-2.11.14.tgz 12170ms (cache hit)
+620 http cache https://registry.npmjs.org/tinyglobby/-/tinyglobby-0.2.17.tgz 13766ms (cache hit)
+621 http cache https://registry.npmjs.org/@oxc-project/types/-/types-0.144.0.tgz 11910ms (cache hit)
+622 http cache https://registry.npmjs.org/postcss/-/postcss-8.5.23.tgz 11545ms (cache hit)
+623 http cache https://registry.npmjs.org/@jridgewell/gen-mapping/-/gen-mapping-0.3.13.tgz 8448ms (cache hit)
+624 http cache https://registry.npmjs.org/@img/sharp-win32-x64/-/sharp-win32-x64-0.35.3.tgz 11581ms (cache hit)
+625 http cache https://registry.npmjs.org/@jridgewell/resolve-uri/-/resolve-uri-3.1.2.tgz 8503ms (cache hit)
+626 http cache https://registry.npmjs.org/@img/colour/-/colour-1.1.0.tgz 8476ms (cache hit)
+627 http cache https://registry.npmjs.org/lightningcss-win32-x64-msvc/-/lightningcss-win32-x64-msvc-1.32.0.tgz 8535ms (cache hit)
+628 http cache https://registry.npmjs.org/@jridgewell/trace-mapping/-/trace-mapping-0.3.31.tgz 8524ms (cache hit)
+629 http cache https://registry.npmjs.org/@alloc/quick-lru/-/quick-lru-5.2.0.tgz 8489ms (cache hit)
+630 http cache https://registry.npmjs.org/@next/env/-/env-16.3.1.tgz 8385ms (cache hit)
+631 http cache https://registry.npmjs.org/@esbuild/win32-x64/-/win32-x64-0.28.2.tgz 8681ms (cache hit)
+632 http cache https://registry.npmjs.org/lightningcss/-/lightningcss-1.32.0.tgz 8625ms (cache hit)
+633 http cache https://registry.npmjs.org/@jridgewell/sourcemap-codec/-/sourcemap-codec-1.5.5.tgz 8371ms (cache hit)
+634 http fetch GET 200 https://registry.npmjs.org/next/-/next-16.3.1.tgz 519156ms (cache miss)
+635 info run esbuild@0.28.2 postinstall node_modules/esbuild node install.js
+636 info run esbuild@0.28.2 postinstall { code: 0, signal: null }
+637 silly ADD node_modules/@pulse/shared
+638 silly ADD node_modules/@pulse/dashboard
+639 silly ADD node_modules/@pulse/core
+640 silly ADD node_modules/zod
+641 silly ADD node_modules/why-is-node-running
+642 silly ADD node_modules/vitest
+643 silly ADD node_modules/vite
+644 silly ADD
+645 silly ADD node_modules/uuid
+646 silly ADD node_modules/undici-types
+647 silly ADD node_modules/typescript
+648 silly ADD node_modules/tsx
+649 silly ADD
+650 silly ADD node_modules/tslib
+651 silly ADD node_modules/tinyrainbow
+652 silly ADD node_modules/tinyglobby
+653 silly ADD node_modules/tinyexec
+654 silly ADD node_modules/tinybench
+655 silly ADD node_modules/tapable
+656 silly ADD node_modules/tailwindcss
+657 silly ADD node_modules/styled-jsx
+658 silly ADD node_modules/std-env
+659 silly ADD node_modules/stackback
+660 silly ADD node_modules/source-map-js
+661 silly ADD node_modules/siginfo
+662 silly ADD node_modules/sharp
+663 silly ADD node_modules/semver
+664 silly ADD node_modules/scheduler
+665 silly ADD node_modules/rolldown
+666 silly ADD
+667 silly ADD
+668 silly ADD
+669 silly ADD
+670 silly ADD
+671 silly ADD
+672 silly ADD
+673 silly ADD
+674 silly ADD
+675 silly ADD
+676 silly ADD
+677 silly ADD
+678 silly ADD
+679 silly ADD node_modules/react-dom
+680 silly ADD node_modules/react
+681 silly ADD node_modules/postcss
+682 silly ADD node_modules/picomatch
+683 silly ADD node_modules/picocolors
+684 silly ADD node_modules/pathe
+685 silly ADD node_modules/obug
+686 silly ADD node_modules/node-cron
+687 silly ADD node_modules/next
+688 silly ADD node_modules/next/node_modules/postcss
+689 silly ADD node_modules/nanoid
+690 silly ADD node_modules/magic-string
+691 silly ADD node_modules/lightningcss-win32-x64-msvc
+692 silly ADD node_modules/lightningcss
+693 silly ADD
+694 silly ADD
+695 silly ADD
+696 silly ADD
+697 silly ADD
+698 silly ADD
+699 silly ADD
+700 silly ADD
+701 silly ADD
+702 silly ADD
+703 silly ADD node_modules/jiti
+704 silly ADD node_modules/graceful-fs
+705 silly ADD node_modules/fdir
+706 silly ADD node_modules/expect-type
+707 silly ADD node_modules/estree-walker
+708 silly ADD node_modules/esbuild
+709 silly ADD
+710 silly ADD
+711 silly ADD
+712 silly ADD
+713 silly ADD
+714 silly ADD
+715 silly ADD
+716 silly ADD
+717 silly ADD
+718 silly ADD
+719 silly ADD
+720 silly ADD
+721 silly ADD
+722 silly ADD
+723 silly ADD
+724 silly ADD
+725 silly ADD
+726 silly ADD
+727 silly ADD
+728 silly ADD
+729 silly ADD
+730 silly ADD
+731 silly ADD
+732 silly ADD
+733 silly ADD
+734 silly ADD node_modules/es-module-lexer
+735 silly ADD node_modules/enhanced-resolve
+736 silly ADD node_modules/detect-libc
+737 silly ADD node_modules/csstype
+738 silly ADD node_modules/convert-source-map
+739 silly ADD node_modules/client-only
+740 silly ADD node_modules/chai
+741 silly ADD node_modules/caniuse-lite
+742 silly ADD node_modules/baseline-browser-mapping
+743 silly ADD node_modules/assertion-error
+744 silly ADD node_modules/@vitest/utils
+745 silly ADD node_modules/@vitest/spy
+746 silly ADD node_modules/@vitest/snapshot
+747 silly ADD node_modules/@vitest/runner
+748 silly ADD node_modules/@vitest/pretty-format
+749 silly ADD node_modules/@vitest/mocker
+750 silly ADD node_modules/@vitest/expect
+751 silly ADD node_modules/@types/react-dom
+752 silly ADD node_modules/@types/react
+753 silly ADD node_modules/@types/node-cron
+754 silly ADD node_modules/@types/node
+755 silly ADD node_modules/@types/estree
+756 silly ADD node_modules/@types/deep-eql
+757 silly ADD node_modules/@types/chai
+758 silly ADD node_modules/@tailwindcss/postcss
+759 silly ADD node_modules/@tailwindcss/oxide-win32-x64-msvc
+760 silly ADD
+761 silly ADD
+762 silly ADD
+763 silly ADD
+764 silly ADD
+765 silly ADD
+766 silly ADD
+767 silly ADD
+768 silly ADD
+769 silly ADD
+770 silly ADD
+771 silly ADD node_modules/@tailwindcss/oxide
+772 silly ADD node_modules/@tailwindcss/node
+773 silly ADD node_modules/@tailwindcss/node/node_modules/lightningcss-win32-x64-msvc
+774 silly ADD
+775 silly ADD
+776 silly ADD
+777 silly ADD
+778 silly ADD
+779 silly ADD
+780 silly ADD
+781 silly ADD
+782 silly ADD
+783 silly ADD
+784 silly ADD node_modules/@tailwindcss/node/node_modules/lightningcss
+785 silly ADD node_modules/@swc/helpers
+786 silly ADD node_modules/@standard-schema/spec
+787 silly ADD node_modules/@rolldown/pluginutils
+788 silly ADD node_modules/@rolldown/binding-win32-x64-msvc
+789 silly ADD node_modules/@oxc-project/types
+790 silly ADD node_modules/@next/swc-win32-x64-msvc
+791 silly ADD
+792 silly ADD
+793 silly ADD
+794 silly ADD
+795 silly ADD
+796 silly ADD
+797 silly ADD
+798 silly ADD node_modules/@next/env
+799 silly ADD node_modules/@jridgewell/trace-mapping
+800 silly ADD node_modules/@jridgewell/sourcemap-codec
+801 silly ADD node_modules/@jridgewell/resolve-uri
+802 silly ADD node_modules/@jridgewell/remapping
+803 silly ADD node_modules/@jridgewell/gen-mapping
+804 silly ADD node_modules/@img/sharp-win32-x64
+805 silly ADD
+806 silly ADD
+807 silly ADD
+808 silly ADD
+809 silly ADD
+810 silly ADD
+811 silly ADD
+812 silly ADD
+813 silly ADD
+814 silly ADD
+815 silly ADD
+816 silly ADD
+817 silly ADD
+818 silly ADD
+819 silly ADD
+820 silly ADD
+821 silly ADD
+822 silly ADD
+823 silly ADD
+824 silly ADD
+825 silly ADD
+826 silly ADD
+827 silly ADD
+828 silly ADD
+829 silly ADD node_modules/@img/colour
+830 silly ADD node_modules/@esbuild/win32-x64
+831 silly ADD node_modules/@alloc/quick-lru
+832 verbose cwd C:\Users\Owner\Desktop\AstraOrganized2\astra-remaining-improvements\stage\9e1958f807df
+833 verbose os Windows_NT 10.0.26200
+834 verbose node v22.16.0
+835 verbose npm  v10.9.2
+836 verbose exit 0
+837 info ok

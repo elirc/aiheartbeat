@@ -36,6 +36,32 @@ describe("personal workspace", () => {
     expect(readWorkspace(db).tasks[0]).toMatchObject({ done: true, projectId: null });
   });
 
+  it("rejects an unknown collection before interpolating SQL", () => {
+    saveWorkspaceItem(db, "projects", { name: "Keep" });
+    saveWorkspaceItem(db, "tasks", { title: "Keep task" });
+    saveWorkspaceItem(db, "applications", { company: "KeepCo", role: "Keep role" });
+    const before = readWorkspace(db);
+    for (const collection of ["__proto__", "constructor", "tasks; DROP TABLE workspace_projects;--"]) {
+      expect(() => deleteWorkspaceItem(db, collection as never, 1)).toThrow(WorkspaceInputError);
+      expect(() => saveWorkspaceItem(db, collection as never, { title: "Nope" })).toThrow(WorkspaceInputError);
+    }
+    expect(readWorkspace(db)).toEqual(before);
+    expect(() => saveWorkspaceItem(db, "projects", { name: "After rejection" })).not.toThrow();
+  });
+
+  it("rejects unsafe IDs without changing a seeded workspace", () => {
+    const project = saveWorkspaceItem(db, "projects", { name: "Seed" });
+    saveWorkspaceItem(db, "tasks", { title: "Task", projectId: project.id });
+    saveWorkspaceItem(db, "applications", { company: "Acme", role: "Role" });
+    const before = readWorkspace(db);
+    for (const id of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, Number.MAX_SAFE_INTEGER + 1]) {
+      expect(() => saveWorkspaceItem(db, "tasks", { notes: "bad" }, id)).toThrow(WorkspaceInputError);
+      expect(() => deleteWorkspaceItem(db, "tasks", id)).toThrow(WorkspaceInputError);
+    }
+    expect(readWorkspace(db)).toEqual(before);
+    expect(() => saveWorkspaceItem(db, "projects", { description: "still writable" }, project.id)).not.toThrow();
+  });
+
   it("rejects invalid inputs without writing partial changes", () => {
     for (const input of [{ title: "   " }, { title: "Task", dueDate: "2026-02-30" }, { title: "Task", projectId: 999 }, { title: "Task", done: "yes" }]) {
       expect(() => saveWorkspaceItem(db, "tasks", input)).toThrow(WorkspaceInputError);

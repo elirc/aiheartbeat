@@ -4,7 +4,8 @@ import { deleteWorkspaceItem, getWorkspaceDb, readWorkspace, saveWorkspaceItem, 
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-const envelope = z.object({ collection: z.enum(["projects", "tasks", "applications"]), id: z.number().int().positive().optional(), data: z.unknown().optional() });
+const itemId = z.number().int().positive().safe().optional();
+const envelope = z.object({ collection: z.enum(["projects", "tasks", "applications"]), id: itemId, data: z.unknown().optional() });
 
 export function GET() {
   try { return NextResponse.json(readWorkspace(getWorkspaceDb()), { headers: { "Cache-Control": "no-store" } }); }

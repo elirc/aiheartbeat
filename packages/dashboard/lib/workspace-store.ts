@@ -4,6 +4,12 @@ import { DatabaseSync } from "node:sqlite";
 import { applicationSchema, projectSchema, taskSchema, type Collection, type Workspace } from "./workspace-model";
 
 const schemas = { projects: projectSchema, tasks: taskSchema, applications: applicationSchema };
+function assertCollection(collection: Collection): void {
+  if (!Object.prototype.hasOwnProperty.call(schemas, collection)) throw new WorkspaceInputError("Unknown collection");
+}
+function assertId(id: number): void {
+  if (!Number.isSafeInteger(id) || id <= 0) throw new WorkspaceInputError("Invalid item ID");
+}
 export class WorkspaceInputError extends Error {}
 export class WorkspaceNotFoundError extends Error {}
 
@@ -58,6 +64,8 @@ export function readWorkspace(db: DatabaseSync): Workspace {
 }
 
 export function saveWorkspaceItem(db: DatabaseSync, collection: Collection, input: unknown, id?: number) {
+  assertCollection(collection);
+  if (id !== undefined) assertId(id);
   // Hold the lock across read/merge/write so independent field edits do not overwrite one another.
   db.exec("BEGIN IMMEDIATE");
   try {
@@ -94,6 +102,8 @@ export function saveWorkspaceItem(db: DatabaseSync, collection: Collection, inpu
 }
 
 export function deleteWorkspaceItem(db: DatabaseSync, collection: Collection, id: number) {
+  assertCollection(collection);
+  assertId(id);
   const result = db.prepare(`DELETE FROM workspace_${collection} WHERE id = ?`).run(id);
   if (!result.changes) throw new WorkspaceNotFoundError("This item no longer exists.");
 }
