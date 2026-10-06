@@ -19,6 +19,6 @@ Everything this course is about lives under `packages/dashboard`, and mostly in 
 | `packages/dashboard/components/workspace.tsx` | the UI that calls `fetch("/api/workspace")` |
 | `packages/dashboard/app/api/workspace/route.ts` | the HTTP boundary: envelope shape, same-origin check, status mapping |
 | `packages/dashboard/lib/workspace-model.ts` | the Zod schemas and the derived read helpers |
-| `packages/dashboard/lib/workspace-store.ts` | every SQL statement, every transaction, the identifier allowlist, export and import |
+| `packages/dashboard/lib/workspace-store.ts` | every SQL statement, every transaction, the identifier allowlist |
 
 Inside `packages/dashboard`, `lib/actions.ts`, `lib/data.ts`, `lib/playbooks.ts`, `lib/status.ts` and the pages that use them belong to the automation dashboard, not to the workspace. They appear in the same test run; they are not part of the lesson.

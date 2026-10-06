@@ -106,9 +106,9 @@ Compare `snapshots/workspace-store.ts.txt` to the staged `packages/dashboard/lib
 
 The source change is intentionally narrow. Zod record validation, parameter binding, foreign keys, transactions, and same-origin checks each protect a different boundary. The route's `.safe()` makes the id policy explicit, while Zod 4 integer validation already rejects unsafe integers; it should not be presented as a new injection fix. The local store still has no account authentication, multi-user authorization, or distributed conflict resolution.
 
-## Exercise 4, implemented
+## Exercise 4, a reference implementation
 
-`exportWorkspace` and `importWorkspace` are now in `packages/dashboard/lib/workspace-store.ts`. Read them beside these notes; the five decisions below are the exercise.
+`exportWorkspace` and `importWorkspace` are **not** in this repo's store — the only export that exists is the client-side download in `components/workspace.tsx` (`exportWorkspace()`, which serializes the already-fetched workspace as `{ exportedAt, ...workspace }`). Attempt Practice 4 and 4b on a branch first. What follows is the reference design to compare your attempt against; the five decisions below are where implementations genuinely differ, and each one names its cost.
 
 ### The file format is versioned
 
@@ -181,9 +181,9 @@ function importedTimestamp(value: unknown, fallback: string): string {
 
 `createdAt` drives the sort order in `readWorkspace`, so discarding it would shuffle an imported workspace into import order. A garbage value falls back to now rather than failing the import, because a bad timestamp is not worth losing a file over - a decision worth disagreeing with, as long as you write down which way you went. `completedAt` follows `done`: a task marked done with no completion time gets one, and a task marked not-done has it cleared, so the invariant the save path maintains also holds for imported rows.
 
-### What the tests pin down
+### What your tests should pin down
 
-`packages/dashboard/lib/workspace-store.test.ts`, `describe("workspace export and import")`:
+The suite your implementation should earn — add a `describe("workspace export and import")` block to `packages/dashboard/lib/workspace-store.test.ts` with these five cases, in this order:
 
 - **round-trips … remapping ids and keeping links** - seeds a source database, imports into a second one that *already has a row*, so the destination ids cannot coincidentally equal the source ids, then asserts the imported "Portfolio" project has a different id from the source and that both of its tasks point at the new id. Also checks the unlinked task stays `null`, that `completedAt` survives for the done task and stays `null` for the other, and that a date field round-trips.
 - **writes nothing at all when one row deep in the file is invalid** - the atomicity test described above, run twice (once for the throw, once to capture the message) and finishing with a successful save to prove the connection is not left in a broken transaction state.

@@ -34,7 +34,7 @@ The store tests seed projects, tasks and applications, submit hostile collection
 
 The full workspace suite gives broader regression coverage than those new cases alone, but it still uses local test fixtures and mocks. It does not prove deployed authentication, real Claude/GitHub integration, multi-user authorization or browser accessibility. The original personal database and sidecars were never read, copied or modified. The versioned import/export example in the solutions is a proposed contract; the existing UI export remains available, and a new importer was not implemented by this change. Treat each of these boundaries explicitly when proposing the next mid-level extension.
 
-## Re-verification after the import/export work
+## Checking your own work against this tree
 
 Commands run from `packages/dashboard`:
 
@@ -44,15 +44,6 @@ npx vitest run
 npx tsc --noEmit
 ```
 
-Observed:
+Expected for the tree as committed here: `lib/workspace-store.test.ts` has **7 cases** (count the `it(` blocks), and the dashboard package has six test files totalling 69 tests, matching the captured run at the top of this document. The store-side import/export described in chapter 6 is a *reference design*, not shipped code — if you implement it with the five-test suite chapter 6 specifies, the store file goes from 7 cases to 12 and the package from 69 to 74. Those two numbers are a cheap check that you wrote all five tests and broke none.
 
-```text
-Test Files  1 passed (1)      Tests  12 passed (12)     # workspace-store only
-Test Files  6 passed (6)      Tests  74 passed (74)     # whole dashboard package
-```
-
-and `npx tsc --noEmit` exiting 0 with no output.
-
-The workspace-store file went from 7 cases to 12: the five new ones are the export/import group described in chapter 6. Nothing else in the package changed, and the other five test files are untouched.
-
-Limits, unchanged by this work: these are in-process tests against `:memory:` and temporary-file SQLite databases. They establish the store's contract - transaction atomicity as SQLite implements it on one connection, the identifier allowlist, the id remapping - and they do not establish concurrent-process behaviour, HTTP behaviour (no route test exercises import, because no route exposes it yet), or anything about the browser. `importWorkspace` is reachable only from code; exercise 4c in chapter 5 is the work of putting it behind a route, and until somebody does that, the export/import feature is a library function with tests, not a user-facing feature. Saying otherwise would be the kind of claim this course spends a chapter warning about.
+Limits, regardless of whether you do that work: these are in-process tests against `:memory:` and temporary-file SQLite databases. They establish the store's contract - transaction atomicity as SQLite implements it on one connection, the identifier allowlist - and they do not establish concurrent-process behaviour, HTTP behaviour (no route exposes import; exercise 4c in chapter 5 is the work of putting one there), or anything about the browser. Until somebody does that work, export/import is a design on paper plus whatever you build on your branch - and saying otherwise would be the kind of claim this course spends a chapter warning about.
